@@ -17,3 +17,9 @@ HRPF Pakistan publishes its human rights work, institutional information, projec
 The homepage pairs the original hero media with a solid navy reading area and the existing two calls to action. On narrow screens the media sits above the reading area. Preserve the original poster and its reduced-motion and Save-Data behaviour.
 
 The admin navigation wraps at narrow widths and identifies the current page. The Blogs list groups the existing actions with the existing record information. Add blog and Edit blog use the inline form. The named Blog page preview remains a native dialog with the existing article rendering. Preserve fields, required and conditional behaviour, save and publish semantics, and any confirmation steps when changing presentation.
+
+## Public routes
+
+Use the shared photo header and keep the existing responsive image crops. Put page titles, context and existing actions over a readable navy overlay. Use the shared filter panel, visible input outlines and logical spacing in both writing directions. Keep collection filters and pagination in their existing URLs.
+
+Use the public form panel on contact, feedback, membership and complaint pages. Keep the shared field labels and inline messages paired with their controls. Allow complaint steps and form controls to reflow with the available panel width. In the gallery, keep the native image dialog and give its zoom and close actions comfortable touch targets.

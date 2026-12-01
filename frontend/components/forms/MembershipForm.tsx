@@ -38,7 +38,7 @@ const button =
 const imageAccept = ".jpg,.jpeg,.png,.webp,.gif,.bmp,.tif,.tiff";
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="space-y-6 rounded-xl border border-border bg-white p-5 sm:p-8">
+    <section className="hrpf-form-panel space-y-6">
       <h3 className="border-b border-border pb-4 font-serif text-xl font-semibold text-navy">
         <TranslationText>{title}</TranslationText>
       </h3>

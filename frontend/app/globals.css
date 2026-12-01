@@ -27,6 +27,7 @@
   --color-off-white: #f7fafc;
   --color-soft-gray: #eaf7fc;
   --color-border: #cde8f2;
+  --color-control-border: #7d919c;
   --color-text: #374151;
   --color-muted: #586372;
   --color-white: #ffffff;
@@ -45,6 +46,7 @@
   --color-off-white: var(--color-off-white);
   --color-soft-gray: var(--color-soft-gray);
   --color-border: var(--color-border);
+  --color-control-border: var(--color-control-border);
   --color-text: var(--color-text);
   --color-muted: var(--color-muted);
 
@@ -120,6 +122,14 @@
 }
 
 @layer components {
+  .hrpf-form-panel {
+    min-width: 0;
+    border: 1px solid var(--color-border);
+    border-block-start: 2px solid var(--color-teal-dark);
+    background: var(--color-white);
+    padding: clamp(1rem, 4vw, 2rem);
+  }
+
   .hrpf-hero-image {
     object-position: var(--hero-mobile-position, 50% 50%);
   }
@@ -146,7 +156,7 @@
   /* A stronger scrim across small screens keeps multiline copy readable.
      On wide screens the photograph opens up beyond the text column. */
   .hrpf-hero-overlay {
-    background: linear-gradient(180deg, rgb(8 31 43 / 76%), rgb(11 42 58 / 72%));
+    background: linear-gradient(180deg, rgb(8 31 43 / 72%), rgb(11 42 58 / 91%));
   }
 
   .hrpf-home-overlay {
@@ -287,7 +297,7 @@ html[lang="ps"], html[lang="sd"] {
   line-height: 1.5;
   letter-spacing: normal;
   color: var(--color-text);
-  border-color: #7d919c;
+  border-color: var(--color-control-border);
   background-color: white;
 }
 
