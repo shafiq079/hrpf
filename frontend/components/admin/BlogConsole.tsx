@@ -20,8 +20,6 @@ type BlogRow = {
   details?: { category?: string };
 };
 
-const rowAction = "inline-flex min-h-11 items-center gap-2 px-2 text-sm font-semibold hover:bg-soft-gray disabled:opacity-50";
-
 export default function BlogConsole() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
@@ -186,7 +184,7 @@ export default function BlogConsole() {
             type="button"
             disabled={busy}
             onClick={() => void logout()}
-            className={`${rowAction} text-navy`}
+            className="hrpf-admin-row-action text-navy"
           >
             <LogOut size={16} aria-hidden="true" />
             Sign out
@@ -274,7 +272,7 @@ export default function BlogConsole() {
             {rows.map((row) => (
               <article
                 key={row.id}
-                className="flex flex-col gap-3 border border-border bg-white p-4 sm:p-6 lg:flex-row lg:items-center lg:justify-between"
+                className="hrpf-admin-record"
               >
                 <div className="min-w-0">
                   <span
@@ -289,12 +287,12 @@ export default function BlogConsole() {
                     {row.details?.category || "HRPF Blogs"}
                   </p>
                 </div>
-                <div className="-mx-2 flex shrink-0 flex-wrap gap-1 lg:mx-0 lg:max-w-1/2 lg:justify-end">
+                <div className="hrpf-admin-record-actions">
                   <button
                     type="button"
                     disabled={busy}
                     onClick={() => void edit(row.id)}
-                    className={`${rowAction} text-teal-dark`}
+                    className="hrpf-admin-row-action text-teal-dark"
                   >
                     <Pencil size={16} aria-hidden="true" />
                     Edit
@@ -305,7 +303,7 @@ export default function BlogConsole() {
                         href={`/blogs/${row.slug}${row.locale === "ur" ? "?locale=ur" : ""}`}
                         target="_blank"
                         rel="noopener"
-                        className={`${rowAction} text-navy`}
+                        className="hrpf-admin-row-action text-navy"
                       >
                         View
                         <ExternalLink size={15} aria-hidden="true" />
@@ -314,7 +312,7 @@ export default function BlogConsole() {
                         type="button"
                         disabled={busy}
                         onClick={() => void act(row, "withdraw")}
-                        className={`${rowAction} text-navy`}
+                        className="hrpf-admin-row-action text-navy"
                       >
                         Withdraw
                       </button>
@@ -324,7 +322,7 @@ export default function BlogConsole() {
                     type="button"
                     disabled={busy}
                     onClick={() => void act(row, "delete")}
-                    className={`${rowAction} text-red-dark`}
+                    className="hrpf-admin-row-action text-red-dark"
                   >
                     Delete
                   </button>

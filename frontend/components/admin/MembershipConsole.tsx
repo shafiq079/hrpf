@@ -63,7 +63,7 @@ const paymentStatuses = ["unverified", "verified", "rejected"];
 const label = (value: string) => value.replaceAll("_", " ");
 const date = (value: string) => new Date(value).toLocaleString("en-GB");
 const button =
-  "min-h-11 rounded-md border border-border px-4 py-2.5 text-sm font-semibold text-navy hover:bg-navy/5 disabled:opacity-50";
+  "inline-flex min-h-11 items-center rounded-md border border-border px-4 py-2.5 text-sm font-semibold text-navy hover:bg-navy/5 disabled:opacity-50";
 const control =
   "mt-2 w-full rounded-md border border-border bg-white px-3 py-2.5 text-sm font-normal";
 function AttachmentCard({ file }: { file: Attachment }) {
@@ -264,7 +264,7 @@ export default function MembershipConsole() {
     });
   }
   return (
-    <Container className="py-12">
+    <Container className="py-5 sm:py-12">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-widest text-teal-dark">
@@ -302,7 +302,7 @@ export default function MembershipConsole() {
       ) : !user ? (
         <form
           onSubmit={login}
-          className="max-w-md space-y-5 rounded-lg border border-border bg-white p-6"
+          className="max-w-md space-y-5 hrpf-admin-panel"
         >
           <h2 className="text-xl">Sign in to review applications</h2>
           <label className="block text-sm font-semibold">
@@ -351,7 +351,7 @@ export default function MembershipConsole() {
           </div>
           <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
             <div className="min-w-0 space-y-6">
-              <section className="rounded-xl border border-border bg-white p-5 sm:p-8">
+              <section className="hrpf-admin-panel">
                 <h2 className="text-xl font-semibold" translate="no">
                   {detail.reference}
                 </h2>
@@ -378,7 +378,7 @@ export default function MembershipConsole() {
                       <dd
                         translate="no"
                         dir="auto"
-                        className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed"
+                        className="mt-2 whitespace-pre-wrap wrap-anywhere text-sm leading-relaxed"
                       >
                         {Array.isArray(value)
                           ? value.join("; ")
@@ -391,7 +391,7 @@ export default function MembershipConsole() {
                   Selected fees: PKR {detail.amountPKR.toLocaleString("en-PK")}
                 </p>
               </section>
-              <section className="rounded-xl border border-border bg-white p-5 sm:p-8">
+              <section className="hrpf-admin-panel">
                 <h2 className="text-xl font-semibold">Submitted documents</h2>
                 <p className="mt-2 text-sm text-muted">
                   Check the CNIC, photograph, payment screenshot and police
@@ -407,7 +407,7 @@ export default function MembershipConsole() {
             <div className="min-w-0 space-y-6">
               <form
                 onSubmit={save}
-                className="space-y-5 rounded-xl border border-border bg-white p-5 sm:p-8"
+                className="space-y-5 hrpf-admin-panel"
               >
                 <h2 className="text-xl font-semibold">Review application</h2>
                 <p className="text-sm text-muted">
@@ -480,12 +480,12 @@ export default function MembershipConsole() {
                   Save review
                 </button>
               </form>
-              <section className="rounded-xl border border-border bg-white p-5">
+              <section className="hrpf-admin-panel">
                 <h2 className="font-semibold">Review notes</h2>
                 <ul className="mt-4 space-y-4">
                   {detail.notes.map((n, i) => (
                     <li key={i}>
-                      <p className="whitespace-pre-wrap break-words text-sm">
+                      <p className="whitespace-pre-wrap wrap-anywhere text-sm">
                         {n.body}
                       </p>
                       <p className="mt-1 text-xs text-muted">
@@ -500,7 +500,7 @@ export default function MembershipConsole() {
                   </p>
                 )}
               </section>
-              <section className="rounded-xl border border-border bg-white p-5">
+              <section className="hrpf-admin-panel">
                 <h2 className="font-semibold">Status history</h2>
                 <ol className="mt-4 space-y-4">
                   {detail.history.map((h, i) => (
@@ -514,7 +514,7 @@ export default function MembershipConsole() {
                   ))}
                 </ol>
               </section>
-              <section className="rounded-xl border border-border bg-white p-5">
+              <section className="hrpf-admin-panel">
                 <h2 className="font-semibold">Email delivery</h2>
                 <ul className="mt-4 space-y-3">
                   {detail.emailDeliveries.map((m) => (
@@ -539,7 +539,7 @@ export default function MembershipConsole() {
       ) : (
         <>
           <form
-            className="mb-6 grid items-end gap-4 sm:grid-cols-[1fr_220px_auto]"
+            className="hrpf-admin-panel mb-6 grid items-end gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,14rem)_auto]"
             onSubmit={(e) => {
               e.preventDefault();
               const data = new FormData(e.currentTarget);
@@ -579,7 +579,7 @@ export default function MembershipConsole() {
             {listing.rows.map((row) => (
               <li
                 key={row.id}
-                className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border bg-white p-5"
+                className="hrpf-admin-record"
               >
                 <div className="min-w-0">
                   <h2 className="font-semibold" translate="no">

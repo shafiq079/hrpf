@@ -70,7 +70,7 @@ const date = (value: string) => new Date(value).toLocaleString("en-GB");
 const control =
   "w-full rounded-md border border-border bg-white px-3 py-2.5 text-sm";
 const button =
-  "rounded-md border border-border px-4 py-2.5 text-sm font-semibold text-navy hover:bg-navy/5 disabled:opacity-50";
+  "inline-flex min-h-11 items-center rounded-md border border-border px-4 py-2.5 text-sm font-semibold text-navy hover:bg-navy/5 disabled:opacity-50";
 export default function ComplaintConsole() {
   const [user, setUser] = useState<User | null>(null),
     [loading, setLoading] = useState(true),
@@ -200,7 +200,7 @@ export default function ComplaintConsole() {
     });
   }
   return (
-    <Container className="py-12">
+    <Container className="py-5 sm:py-12">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-widest text-teal-dark">
@@ -237,7 +237,7 @@ export default function ComplaintConsole() {
       ) : !user ? (
         <form
           onSubmit={login}
-          className="max-w-md space-y-5 rounded-lg border border-border bg-white p-6"
+          className="hrpf-admin-panel max-w-md space-y-5"
         >
           <p className="text-sm text-muted">
             Sign in with your administrator or case-manager account.
@@ -290,7 +290,7 @@ export default function ComplaintConsole() {
             </button>
           </div>
           <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-            <section className="min-w-0 rounded-lg border border-border bg-white p-6">
+            <section className="hrpf-admin-panel">
               <h2 className="font-serif text-2xl text-navy">
                 {detail.reference}
               </h2>
@@ -326,7 +326,7 @@ export default function ComplaintConsole() {
                     <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
                       {title}
                     </dt>
-                    <dd className="mt-1 whitespace-pre-wrap break-words text-sm">
+                    <dd className="mt-1 whitespace-pre-wrap wrap-anywhere text-sm">
                       {value}
                     </dd>
                   </div>
@@ -354,7 +354,7 @@ export default function ComplaintConsole() {
             <div className="space-y-6">
               <form
                 onSubmit={save}
-                className="rounded-lg border border-border bg-white p-6"
+                className="hrpf-admin-panel"
               >
                 <h2 className="font-semibold text-navy">
                   Review and assignment
@@ -413,7 +413,7 @@ export default function ComplaintConsole() {
                   </button>
                 </fieldset>
               </form>
-              <section className="rounded-lg border border-border bg-white p-6">
+              <section className="hrpf-admin-panel">
                 <h2 className="font-semibold text-navy">
                   Submission email copies
                 </h2>
@@ -458,12 +458,12 @@ export default function ComplaintConsole() {
             </div>
           </div>
           <div className="mt-6 grid gap-6 lg:grid-cols-2">
-            <section className="rounded-lg border border-border bg-white p-6">
+            <section className="hrpf-admin-panel">
               <h2 className="font-semibold text-navy">Internal notes</h2>
               <ul className="mt-4 space-y-4">
                 {detail.notes.map((item, index) => (
                   <li key={index}>
-                    <p className="whitespace-pre-wrap break-words text-sm">
+                    <p className="whitespace-pre-wrap wrap-anywhere text-sm">
                       {item.body}
                     </p>
                     <p className="mt-1 text-xs text-muted">
@@ -475,7 +475,7 @@ export default function ComplaintConsole() {
                 ))}
               </ul>
             </section>
-            <section className="rounded-lg border border-border bg-white p-6">
+            <section className="hrpf-admin-panel">
               <h2 className="font-semibold text-navy">Status history</h2>
               <ol className="mt-4 space-y-4">
                 {detail.history.map((item, index) => (
@@ -491,7 +491,7 @@ export default function ComplaintConsole() {
       ) : (
         <>
           <form
-            className="mb-6 grid items-end gap-4 sm:grid-cols-[1fr_240px_auto]"
+            className="hrpf-admin-panel mb-6 grid items-end gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,14rem)_auto]"
             onSubmit={(event) => {
               event.preventDefault();
               const values = new FormData(event.currentTarget);
@@ -534,10 +534,10 @@ export default function ComplaintConsole() {
             {listing.rows.map((row) => (
               <li
                 key={row.id}
-                className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border bg-white p-5"
+                className="hrpf-admin-record"
               >
                 <div>
-                  <h2 className="font-semibold text-navy">{row.reference}</h2>
+                  <h2 className="font-semibold wrap-anywhere text-navy">{row.reference}</h2>
                   <p className="mt-1 text-sm">
                     {row.name} · {row.category}
                   </p>
@@ -557,11 +557,11 @@ export default function ComplaintConsole() {
             ))}
           </ul>
           {!listing.rows.length && (
-            <p className="rounded-lg border border-border bg-white p-6 text-sm text-muted">
+            <p className="hrpf-admin-panel text-sm text-muted">
               No complaints match this filter.
             </p>
           )}
-          <div className="mt-6 flex items-center gap-4">
+          <div className="mt-6 flex flex-wrap items-center gap-4">
             <button
               disabled={page <= 1 || busy}
               onClick={() => setPage((value) => value - 1)}

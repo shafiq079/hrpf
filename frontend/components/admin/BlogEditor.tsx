@@ -374,7 +374,7 @@ export default function BlogEditor({
   return (
     <>
       <form
-        className="hrpf-blog-editor mx-auto max-w-5xl"
+        className="hrpf-admin-editor mx-auto max-w-5xl"
         onSubmit={(event) => {
           event.preventDefault();
           const action = (
@@ -1080,7 +1080,7 @@ export default function BlogEditor({
             </p>
           </div>
         </fieldset>
-        <div className="hrpf-blog-editor-actions mt-6 flex flex-wrap items-center justify-between gap-3 border border-t-2 border-border border-t-navy bg-white p-3 sm:p-4">
+        <div className="hrpf-admin-editor-actions mt-6 flex flex-wrap items-center justify-between gap-3 border border-t-2 border-border border-t-navy bg-white p-3 sm:p-4">
           <button
             type="button"
             className={buttonClass}
@@ -1123,9 +1123,9 @@ export default function BlogEditor({
         ref={dialog}
         onCancel={() => setPreview(false)}
         onClose={() => setPreview(false)}
-        className="fixed inset-0 m-auto h-[88dvh] w-[calc(100%-1.25rem)] max-w-5xl overflow-auto overscroll-contain border border-border bg-off-white p-0 backdrop:bg-navy/70 sm:h-[85dvh] sm:w-[calc(100%-2rem)]"
+        className="hrpf-admin-preview"
       >
-        <div className="sticky top-0 z-30 flex items-center justify-between gap-3 bg-navy px-4 py-3 text-white shadow-sm">
+        <div className="hrpf-admin-preview-heading">
           <span id={previewTitle} className="text-sm font-semibold">Blog page preview</span>
           <button
             type="button"

@@ -23,3 +23,7 @@ The admin navigation wraps at narrow widths and identifies the current page. The
 Use the shared photo header and keep the existing responsive image crops. Put page titles, context and existing actions over a readable navy overlay. Use the shared filter panel, visible input outlines and logical spacing in both writing directions. Keep collection filters and pagination in their existing URLs.
 
 Use the public form panel on contact, feedback, membership and complaint pages. Keep the shared field labels and inline messages paired with their controls. Allow complaint steps and form controls to reflow with the available panel width. In the gallery, keep the native image dialog and give its zoom and close actions comfortable touch targets.
+
+## Administration modules
+
+Use the shared record and action styles on content lists. Let categories, record actions and search controls wrap on mobile. Use the admin panel for editor groups, filters and review details. The native Projects and Blogs previews share a presentation. Preserve the gallery dialog and inline previews where those are already part of the workflow.

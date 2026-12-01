@@ -237,9 +237,9 @@ export default function BoardEditor({
           />
         </div>
       )}
-      <form onSubmit={(event) => void save(event)} className="mt-8 space-y-7">
+      <form onSubmit={(event) => void save(event)} className="hrpf-admin-editor mx-auto mt-8 max-w-5xl space-y-7">
         <fieldset disabled={busy} className="space-y-7 disabled:opacity-60">
-          <section className="rounded-lg border border-border bg-white p-6 sm:p-8">
+          <section className="hrpf-admin-panel">
             <h2 className="font-serif text-2xl text-navy">Profile details</h2>
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
               <label className="text-sm font-semibold">
@@ -298,7 +298,7 @@ export default function BoardEditor({
               </label>
             </div>
           </section>
-          <section className="rounded-lg border border-border bg-white p-6 sm:p-8">
+          <section className="hrpf-admin-panel">
             <h2 className="font-serif text-2xl text-navy">Biography</h2>
             <label className="mt-5 block text-sm font-semibold">
               Introduction
@@ -338,7 +338,7 @@ export default function BoardEditor({
               </label>
             </details>
           </section>
-          <section className="rounded-lg border border-border bg-white p-6 sm:p-8">
+          <section className="hrpf-admin-panel">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="font-serif text-2xl text-navy">
                 Full profile sections
@@ -488,7 +488,7 @@ export default function BoardEditor({
               ))}
             </div>
           </section>
-          <section className="rounded-lg border border-border bg-white p-6 sm:p-8">
+          <section className="hrpf-admin-panel">
             <h2 className="font-serif text-2xl text-navy">Photograph</h2>
             <p className="mt-3 text-sm text-muted">
               JPG, PNG or WebP up to 5 MB. Photographs are checked and remain
@@ -549,7 +549,7 @@ export default function BoardEditor({
               </>
             )}
           </section>
-          <label className="flex items-start gap-3 rounded-lg border border-border bg-white p-5 text-sm leading-relaxed">
+          <label className="flex items-start gap-3 hrpf-admin-panel text-sm leading-relaxed">
             <input
               type="checkbox"
               className="mt-1"
