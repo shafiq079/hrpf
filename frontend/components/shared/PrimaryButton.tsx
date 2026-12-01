@@ -8,6 +8,7 @@ export type ButtonVariant =
   | "navy"
   | "gold"
   | "red"
+  | "light"
   | "outline"
   | "outlineDark";
 export type ButtonSize = "md" | "lg";
@@ -39,13 +40,14 @@ type PrimaryButtonProps = LinkButtonProps | ActionButtonProps;
 
 const variantStyles: Record<ButtonVariant, string> = {
   // Brand accent (links / secondary brand actions)
-  teal: "bg-teal text-white hover:bg-teal-dark active:bg-teal-dark",
+  teal: "bg-teal-dark text-white hover:bg-navy active:bg-navy",
   // Main institutional buttons
   navy: "bg-navy text-white hover:bg-navy-dark active:bg-navy-dark",
   // Donate / important CTA — warm gold with navy text
   gold: "bg-gold text-navy hover:bg-gold-dark active:bg-gold-dark",
   // Urgent: Report a Violation
-  red: "bg-red text-white hover:bg-red-dark active:bg-red-dark",
+  red: "bg-red-dark text-white hover:bg-red-deep active:bg-red-deep",
+  light: "bg-white text-navy hover:bg-soft-gray active:bg-soft-gray",
   outline:
     "border border-navy/20 bg-transparent text-navy hover:border-navy hover:bg-navy/5",
   outlineDark:

@@ -24,7 +24,7 @@ export default function AboutPreview() {
                 className="h-full w-full object-cover"
               />
             </div>
-            <blockquote className="mt-4 rounded-md bg-teal px-5 py-4 text-white lg:absolute lg:-bottom-6 lg:left-6 lg:right-12 lg:mt-0 lg:shadow-lg">
+            <blockquote className="mt-4 rounded-md bg-teal-dark px-5 py-4 text-white lg:absolute lg:-bottom-6 lg:left-6 lg:right-12 lg:mt-0 lg:shadow-lg">
               <p className="font-serif text-[15px] italic leading-snug sm:text-base">
                 &ldquo;Human Rights for All, Justice with Dignity.&rdquo;
               </p>

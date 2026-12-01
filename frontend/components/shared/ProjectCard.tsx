@@ -11,10 +11,10 @@ interface ProjectCardProps {
 }
 
 const statusStyles: Record<Project["status"], string> = {
-  Ongoing: "bg-teal text-white",
+  Ongoing: "bg-teal-dark text-white",
   Completed: "bg-navy text-white",
   Proposed: "bg-gold text-navy",
-  "Emergency Response": "bg-red text-white",
+  "Emergency Response": "bg-red-dark text-white",
 };
 
 /** Every card has the same image area; an empty cover uses one shared placeholder. */

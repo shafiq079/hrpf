@@ -61,7 +61,7 @@ export default function ResourceCard({ resource }: ResourceCardProps) {
         {available ? (
           <a
             href={fileUrl}
-            className="inline-flex items-center gap-2 rounded-md bg-teal px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-dark focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="inline-flex items-center gap-2 rounded-md bg-teal-dark px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-navy focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             <TranslationText>Download
