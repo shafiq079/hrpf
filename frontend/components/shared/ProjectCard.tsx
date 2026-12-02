@@ -11,10 +11,10 @@ interface ProjectCardProps {
 }
 
 const statusStyles: Record<Project["status"], string> = {
-  Ongoing: "bg-teal text-white",
+  Ongoing: "bg-teal-dark text-white",
   Completed: "bg-navy text-white",
   Proposed: "bg-gold text-navy",
-  "Emergency Response": "bg-red text-white",
+  "Emergency Response": "bg-red-dark text-white",
 };
 
 /** Every card has the same image area; an empty cover uses one shared placeholder. */
@@ -51,14 +51,14 @@ export default function ProjectCard({
           </p>
         )}
         <span
-          className={`absolute left-3 top-3 z-10 rounded px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide ${statusStyles[status]}`}
+          className={`absolute start-3 top-3 z-10 max-w-[calc(100%-1.5rem)] rounded px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide ${statusStyles[status]}`}
         >
           <TranslationText>{statusLabel ?? status}</TranslationText>
         </span>
       </div>
-      <div className="flex flex-1 flex-col p-6">
+      <div className="flex flex-1 flex-col border-t border-border p-4 sm:p-6">
         <p className="eyebrow"><TranslationText>{focusArea}</TranslationText></p>
-        <h3 className="mt-2 text-xl font-semibold">
+        <h3 className="mt-2 text-xl font-semibold wrap-anywhere">
           <Link
             href={href}
             className="transition-colors hover:text-teal-dark focus-visible:text-teal-dark"
@@ -78,7 +78,7 @@ export default function ProjectCard({
         </div>
         <Link
           href={href}
-          className="group/link mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-dark transition-colors hover:text-navy"
+          className="group/link mt-3 inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-semibold text-teal-dark underline-offset-4 transition-colors hover:text-navy hover:underline"
           aria-label={`View project: ${title}`}
         >
           <TranslationText>View Project

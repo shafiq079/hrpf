@@ -4,7 +4,8 @@
   HRPF — Human Rights Protection Foundation
   Final website color scheme (committed palette):
 
-  Brand blue   #009EDB  — links, icons, brand accents (token: teal)
+  Brand blue   #009EDB  — decorative brand accents (token: teal)
+  Deep blue    #00648C  — links, focus, and action fills (token: teal-dark)
   Deep navy    #0B2A3A  — headings, main buttons, footer (token: navy)
   Warm gold    #F2A900  — donate / important CTAs
   Soft white   #F7FAFC  — main page background (token: off-white)
@@ -17,16 +18,18 @@
   --color-navy: #0b2a3a;
   --color-navy-dark: #081f2b;
   --color-teal: #009edb;
-  --color-teal-dark: #0082b5;
+  --color-teal-dark: #00648c;
   --color-red: #e5383b;
-  --color-red-dark: #c92e31;
+  --color-red-dark: #a92532;
+  --color-red-deep: #841d27;
   --color-gold: #f2a900;
   --color-gold-dark: #d49200;
   --color-off-white: #f7fafc;
   --color-soft-gray: #eaf7fc;
   --color-border: #cde8f2;
+  --color-control-border: #7d919c;
   --color-text: #374151;
-  --color-muted: #6b7280;
+  --color-muted: #586372;
   --color-white: #ffffff;
 }
 
@@ -37,11 +40,13 @@
   --color-teal-dark: var(--color-teal-dark);
   --color-red: var(--color-red);
   --color-red-dark: var(--color-red-dark);
+  --color-red-deep: var(--color-red-deep);
   --color-gold: var(--color-gold);
   --color-gold-dark: var(--color-gold-dark);
   --color-off-white: var(--color-off-white);
   --color-soft-gray: var(--color-soft-gray);
   --color-border: var(--color-border);
+  --color-control-border: var(--color-control-border);
   --color-text: var(--color-text);
   --color-muted: var(--color-muted);
 
@@ -95,9 +100,13 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-teal);
+    outline: 3px solid var(--color-teal-dark);
     outline-offset: 2px;
     border-radius: 0;
+  }
+
+  :where(footer.bg-navy-dark, section.bg-navy) :focus-visible {
+    outline-color: var(--color-white);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -113,6 +122,38 @@
 }
 
 @layer components {
+  .hrpf-admin-record {
+    @apply flex min-w-0 flex-col gap-3 border border-border bg-white p-4 sm:p-6 lg:flex-row lg:items-center lg:justify-between;
+  }
+
+  .hrpf-admin-record-actions {
+    @apply -mx-2 flex shrink-0 flex-wrap gap-1 lg:mx-0 lg:max-w-1/2 lg:justify-end;
+  }
+
+  .hrpf-admin-row-action {
+    @apply inline-flex min-h-11 items-center gap-2 px-2 text-sm font-semibold hover:bg-soft-gray disabled:opacity-50;
+  }
+
+  .hrpf-admin-panel {
+    @apply min-w-0 border border-t-2 border-border border-t-teal-dark bg-white p-4 sm:p-6;
+  }
+
+  .hrpf-admin-preview {
+    @apply fixed inset-0 m-auto h-[88dvh] w-[calc(100%-1.25rem)] max-w-5xl overflow-auto overscroll-contain border border-border bg-off-white p-0 backdrop:bg-navy/70 sm:h-[85dvh] sm:w-[calc(100%-2rem)];
+  }
+
+  .hrpf-admin-preview-heading {
+    @apply sticky top-0 z-30 flex items-center justify-between gap-3 bg-navy px-4 py-3 text-white shadow-sm;
+  }
+
+  .hrpf-form-panel {
+    min-width: 0;
+    border: 1px solid var(--color-border);
+    border-block-start: 2px solid var(--color-teal-dark);
+    background: var(--color-white);
+    padding: clamp(1rem, 4vw, 2rem);
+  }
+
   .hrpf-hero-image {
     object-position: var(--hero-mobile-position, 50% 50%);
   }
@@ -139,11 +180,21 @@
   /* A stronger scrim across small screens keeps multiline copy readable.
      On wide screens the photograph opens up beyond the text column. */
   .hrpf-hero-overlay {
-    background: linear-gradient(180deg, rgb(8 31 43 / 76%), rgb(11 42 58 / 72%));
+    background: linear-gradient(180deg, rgb(8 31 43 / 72%), rgb(11 42 58 / 91%));
   }
 
   .hrpf-home-overlay {
-    background: linear-gradient(90deg, rgb(3 38 65 / 58%), rgb(0 90 149 / 32%) 55%, rgb(0 112 174 / 22%));
+    background: linear-gradient(180deg, transparent 55%, var(--color-navy));
+  }
+
+  @media (min-width: 64rem) {
+    .hrpf-home-overlay {
+      background: linear-gradient(90deg, var(--color-navy), transparent 30%);
+    }
+
+    html[dir="rtl"] .hrpf-home-overlay {
+      background: linear-gradient(270deg, var(--color-navy), transparent 30%);
+    }
   }
 
   @media (min-width: 768px) {
@@ -160,10 +211,6 @@
     html[dir="rtl"] .hrpf-hero-overlay.hrpf-hero-overlay-centered {
       background: rgb(11 42 58 / 74%);
     }
-  }
-
-  html[dir="rtl"] .hrpf-home-overlay {
-    background: linear-gradient(270deg, rgb(3 38 65 / 58%), rgb(0 90 149 / 32%) 55%, rgb(0 112 174 / 22%));
   }
 
   /* One 72px header row. On phones the flags flank the home logo and leave
@@ -274,12 +321,12 @@ html[lang="ps"], html[lang="sd"] {
   line-height: 1.5;
   letter-spacing: normal;
   color: var(--color-text);
-  border-color: #8194a3;
+  border-color: var(--color-control-border);
   background-color: white;
 }
 
 .hrpf-admin :is(input, textarea, select):focus-visible {
-  outline: 3px solid var(--color-navy);
+  outline: 3px solid var(--color-teal-dark);
   outline-offset: 2px;
 }
 
@@ -293,6 +340,19 @@ html[lang="ps"], html[lang="sd"] {
 .hrpf-admin :is(input, textarea)[lang="ur"] {
   font-family: var(--font-arabic), Tahoma, sans-serif;
   line-height: 1.8;
+}
+
+@media (min-width: 48rem) and (min-height: 45rem) {
+  .hrpf-admin-editor-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    box-shadow: 0 -4px 12px rgb(11 42 58 / 8%);
+  }
+
+  .hrpf-admin-editor fieldset :is(input, textarea, select, button, summary) {
+    scroll-margin-block-end: 7rem;
+  }
 }
 
 /* Action feedback remains above menus and editors, with readable long errors. */

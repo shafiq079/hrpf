@@ -24,10 +24,10 @@ export default function ReportViolationPage() {
 
       <section className="bg-off-white py-14 sm:py-16 lg:py-20">
         <Container>
-          <div className="grid gap-10 lg:grid-cols-[1fr_320px] lg:gap-12">
+          <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-12">
             {/* Form */}
-            <div className="order-2 lg:order-1">
-              <div className="rounded-lg border border-border bg-white p-6 sm:p-8">
+            <div className="order-2 min-w-0 lg:order-1">
+              <div className="hrpf-form-panel @container">
                 <ReportViolationForm />
               </div>
             </div>
