@@ -1,6 +1,6 @@
 "use client";
 import { notify } from "@/lib/notifications";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import {
   Plus,
@@ -49,7 +49,7 @@ export const newBlog = (): EditorRecord => ({
 const inputClass =
   "mt-2 w-full border border-border bg-white px-3 py-2.5 text-base font-normal text-text disabled:bg-soft-gray";
 const buttonClass =
-  "inline-flex min-h-11 items-center justify-center gap-2 border border-border bg-white px-4 py-2.5 text-sm font-semibold text-navy hover:border-teal-dark disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 border border-border bg-white px-4 py-2.5 text-sm font-semibold text-navy hover:border-teal disabled:opacity-50";
 function Section({
   title,
   description,
@@ -60,12 +60,12 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <section className="border border-s-3 border-border border-s-teal-dark bg-white p-4 sm:p-7">
-      <h2 className="text-xl sm:text-2xl">{title}</h2>
+    <section className="border border-border bg-white p-5 sm:p-8">
+      <h2 className="text-2xl">{title}</h2>
       {description && (
         <p className="mt-2 text-sm leading-relaxed text-muted">{description}</p>
       )}
-      <div className="mt-5 space-y-5">{children}</div>
+      <div className="mt-6 space-y-5">{children}</div>
     </section>
   );
 }
@@ -147,7 +147,6 @@ export default function BlogEditor({
   const [preview, setPreview] = useState(false);
   const [reviewed, setReviewed] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
-  const previewTitle = useId();
   const details = form.details ?? {};
   const gallery = form.gallery ?? [];
   const documents = form.documents ?? [];
@@ -374,7 +373,6 @@ export default function BlogEditor({
   return (
     <>
       <form
-        className="hrpf-admin-editor mx-auto max-w-5xl"
         onSubmit={(event) => {
           event.preventDefault();
           const action = (
@@ -386,7 +384,7 @@ export default function BlogEditor({
         <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="eyebrow">Blog editor</p>
-            <h1 className="mt-2 text-3xl sm:text-4xl">
+            <h1 className="mt-2 text-3xl">
               {form.id ? "Edit blog" : "Add blog"}
             </h1>
             <p className="mt-2 text-sm text-muted">
@@ -412,7 +410,7 @@ export default function BlogEditor({
             {error}
           </p>
         )}
-        <fieldset disabled={busy || uploading} className="min-w-0 space-y-5">
+        <fieldset disabled={busy || uploading} className="space-y-6">
           <Section
             title="Article essentials"
             description="The title and excerpt also appear on blog cards. Leave the public author blank to use HRPF Pakistan."
@@ -458,7 +456,7 @@ export default function BlogEditor({
               />
             </Field>
             <details open={form.locale === "ur" || undefined} className="border-t border-border pt-4">
-              <summary className="min-h-11 content-center text-sm font-semibold text-teal-dark">Manual Urdu content (optional)</summary>
+              <summary className="cursor-pointer text-sm font-semibold text-navy">Manual Urdu content (optional)</summary>
               <ManualUrduNote />
               <div className="mt-4 space-y-5">
                 <Field label="Original content language" hint="Keep English for automatic website translation. Choose Urdu only if you are writing the complete article in Urdu.">
@@ -1080,7 +1078,7 @@ export default function BlogEditor({
             </p>
           </div>
         </fieldset>
-        <div className="hrpf-admin-editor-actions mt-6 flex flex-wrap items-center justify-between gap-3 border border-t-2 border-border border-t-navy bg-white p-3 sm:p-4">
+        <div className="sticky bottom-0 z-20 mt-6 flex flex-wrap items-center justify-between gap-3 border border-border bg-white/95 p-4 backdrop-blur">
           <button
             type="button"
             className={buttonClass}
@@ -1103,14 +1101,14 @@ export default function BlogEditor({
               className={buttonClass}
               disabled={busy || uploading}
             >
-              <Save size={16} aria-hidden="true" />
+              <Save size={16} />
               {busy ? "Saving…" : uploading ? "Uploading…" : "Save draft"}
             </button>
             <button
               type="submit"
               value="publish"
               disabled={busy || uploading || !reviewed}
-              className="min-h-11 bg-navy px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-dark disabled:opacity-50"
+              className="bg-navy px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-dark disabled:opacity-50"
             >
               Save & publish
             </button>
@@ -1119,21 +1117,20 @@ export default function BlogEditor({
       </form>
       <dialog
         data-public-preview
-        aria-labelledby={previewTitle}
         ref={dialog}
         onCancel={() => setPreview(false)}
         onClose={() => setPreview(false)}
-        className="hrpf-admin-preview"
+        className="fixed inset-0 m-auto h-[95dvh] max-h-[95dvh] w-[min(1400px,96vw)] max-w-none overflow-auto bg-off-white p-0 backdrop:bg-navy/70"
       >
-        <div className="hrpf-admin-preview-heading">
-          <span id={previewTitle} className="text-sm font-semibold">Blog page preview</span>
+        <div className="sticky top-0 z-30 flex items-center justify-between bg-white px-5 py-3 shadow-sm">
+          <span className="text-sm font-semibold">Blog page preview</span>
           <button
             type="button"
-            className={`${buttonClass} min-w-11 focus-visible:outline-white`}
+            className={buttonClass}
             onClick={() => setPreview(false)}
             aria-label="Close preview"
           >
-            <X size={18} aria-hidden="true" />
+            <X size={18} />
           </button>
         </div>
         {preview && (

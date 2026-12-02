@@ -10,10 +10,10 @@ interface SubmitButtonProps {
 }
 
 const variants = {
-  teal: "bg-teal-dark text-white hover:bg-navy",
+  teal: "bg-teal text-white hover:bg-teal-dark",
   navy: "bg-navy text-white hover:bg-navy-dark",
   gold: "bg-gold text-navy hover:bg-gold-dark",
-  red: "bg-red-dark text-white hover:bg-red-deep",
+  red: "bg-red text-white hover:bg-red-dark",
 };
 
 /** Submit button with an accessible loading state. */

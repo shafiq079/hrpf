@@ -34,11 +34,11 @@ import {
 import { paymentDetails } from "@/data/paymentDetails";
 import PaymentDetail from "@/app/donate/PaymentDetail";
 const button =
-  "min-h-11 rounded-md bg-teal-dark px-5 py-3 font-semibold text-white hover:bg-navy disabled:opacity-50";
+  "min-h-11 rounded-md bg-teal px-5 py-3 font-semibold text-white hover:bg-teal-dark disabled:opacity-50";
 const imageAccept = ".jpg,.jpeg,.png,.webp,.gif,.bmp,.tif,.tiff";
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="hrpf-form-panel space-y-6">
+    <section className="space-y-6 rounded-xl border border-border bg-white p-5 sm:p-8">
       <h3 className="border-b border-border pb-4 font-serif text-xl font-semibold text-navy">
         <TranslationText>{title}</TranslationText>
       </h3>
