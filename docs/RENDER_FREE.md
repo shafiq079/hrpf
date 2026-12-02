@@ -78,8 +78,7 @@ Cloudinary and Turnstile remain external; their own free-tier limits still apply
 Free Key Value is internal-only and uses noeviction so ticket/limit keys are not
 silently evicted. The durable email processor does not depend on a Redis queue.
 
-Create a Blueprint from the repository and select development for testing, or main
-after these changes have been reviewed and merged. Supply all `sync: false` values
+Use this Blueprint for the live service on `main`. Supply all `sync: false` values
 privately. If a free Key Value instance already exists in the workspace, reuse
 that instance and wire its internal connection URL instead of creating a second;
 Render allows one free Key Value instance per workspace. Match the API's region
@@ -122,6 +121,25 @@ blanket trust. Until then, requests can share a proxy rate-limit bucket. That is
 a remaining deployment validation item, not a verified per-visitor production
 limit. HTTPS origin, cookie, admin/login/upload and provider checks still need an
 owner-environment end-to-end run.
+
+## Hosted staging
+
+Deploy a separate Render Web Service from `development`, with the same backend
+root, build, start and health check as above. Use `NODE_ENV=production` for HTTPS
+and secure session cookies. Set `MONGODB_DB_NAME=hrpf_staging` and
+`CLOUDINARY_NAMESPACE=hrpf/staging`. Use a MongoDB login restricted to the
+staging database, a separate Redis endpoint, and staging upload credentials.
+Supply fresh JWT, identity encryption and lookup keys. Use synthetic records
+and test mail destinations. Configure a staging Turnstile widget and the exact
+review hostname so its site verification includes the expected action and hostname.
+
+Set `FRONTEND_URL` to the exact HTTPS development preview origin and configure
+`INTERNAL_API_URL` and `NEXT_PUBLIC_TURNSTILE_SITE_KEY` for the `development`
+branch in Vercel's Preview environment. Rebuild the preview. Before any form
+or admin write, request `/api/health/ready` through the preview and check for
+HTTP 200 and `X-HRPF-Environment: staging`. Create the initial administrator
+against the isolated database and use synthetic accounts and uploads for the
+acceptance run.
 
 ## Acceptance before public use
 

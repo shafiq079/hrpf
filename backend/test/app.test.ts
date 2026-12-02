@@ -3,9 +3,17 @@ import assert from 'node:assert/strict';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
 import { parseEnv } from '../src/config/env.js';
+import { cookieNames } from '../src/security/auth.js';
 
 const env = parseEnv({ NODE_ENV: 'test' });
 const app = createApp(env, async () => ({ mongo: true, redis: true }));
+const stagingEnv = {
+  NODE_ENV: 'production',
+  FRONTEND_URL: 'https://preview.example.org',
+  MONGODB_URI: 'mongodb://localhost',
+  MONGODB_DB_NAME: 'hrpf_staging',
+  CLOUDINARY_NAMESPACE: 'hrpf/staging',
+};
 test('liveness works without external services and adds security headers', async () => {
   const unavailable = createApp(env, async () => ({ mongo: false, redis: false }));
   const response = await request(unavailable).get('/api/health/live').expect(200);
@@ -13,6 +21,7 @@ test('liveness works without external services and adds security headers', async
   assert.equal(response.headers['x-powered-by'], undefined);
   assert.equal(response.headers['cache-control'], 'no-store');
   assert.ok(response.headers['x-content-type-options']);
+  assert.equal(response.headers['x-hrpf-environment'], undefined);
 });
 test('readiness returns 503 without exposing dependency details', async () => {
   const unavailable = createApp(env, async () => ({ mongo: true, redis: false }));
@@ -24,6 +33,16 @@ test('readiness returns 503 without exposing dependency details', async () => {
 test('readiness requires both dependencies', async () => {
   const response = await request(app).get('/api/health/ready').expect(200);
   assert.equal(response.body.data.status, 'ready');
+});
+test('hosted staging identifies its API through readiness and uses secure-runtime cookie names', async () => {
+  const configured = parseEnv(stagingEnv);
+  const staging = createApp(configured, async () => ({ mongo: true, redis: true }));
+  assert.ok(cookieNames(configured).access.startsWith('__Host-'));
+  assert.deepEqual(configured.allowedOrigins, ['https://preview.example.org']);
+  const response = await request(staging).get('/api/health/ready').set('Origin', stagingEnv.FRONTEND_URL).expect(200);
+  assert.deepEqual(response.body, { data: { status: 'ready' } });
+  assert.equal(response.headers['x-hrpf-environment'], 'staging');
+  await request(staging).get('/api/health/ready').set('Origin', 'https://hrpf.org').expect(403);
 });
 test('foreign origins are rejected; exact local origin is allowed', async () => {
   const rejected = await request(app).get('/api/health/live').set('Origin', 'https://untrusted.example').expect(403);
@@ -57,6 +76,15 @@ test('environment rejects unsafe origins and redacts invalid secret values', () 
     error instanceof Error && error.message.includes('REDIS_URL') && !error.message.includes('private-value'));
   assert.throws(() => parseEnv({ NODE_ENV: 'production' }), /Production requires/);
   assert.throws(() => parseEnv({ NODE_ENV: 'production', MONGODB_URI: 'mongodb://localhost', FRONTEND_URL: 'http://example.org' }), /HTTPS/);
+});
+test('hosted staging rejects mixed namespaces, insecure runtime and live frontend origins', () => {
+  assert.throws(() => parseEnv({ ...stagingEnv, CLOUDINARY_NAMESPACE: 'hrpf/prod' }), /together/);
+  assert.throws(() => parseEnv({ ...stagingEnv, MONGODB_DB_NAME: 'hrpf_prod' }), /together/);
+  assert.throws(() => parseEnv({ ...stagingEnv, NODE_ENV: 'development' }), /NODE_ENV=production/);
+  assert.throws(() => parseEnv({ ...stagingEnv, FRONTEND_URL: 'https://hrpf.org' }), /separate frontend origins/);
+  assert.throws(() => parseEnv({ ...stagingEnv, CORS_ORIGINS: 'https://www.hrpf.org' }), /separate frontend origins/);
+  const live = parseEnv({ ...stagingEnv, MONGODB_DB_NAME: 'hrpf_prod', CLOUDINARY_NAMESPACE: 'hrpf/prod', FRONTEND_URL: 'https://hrpf.org' });
+  assert.deepEqual(live.allowedOrigins, ['https://hrpf.org']);
 });
 test('Codespaces allow-list includes only this Codespace frontend', () => {
   const configured = parseEnv({ NODE_ENV: 'development', CODESPACE_NAME: 'hrpf-demo' });
