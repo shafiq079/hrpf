@@ -8,6 +8,7 @@ const browserArgs=process.env.HRPF_CHROMIUM_MODULE ? (await import(process.env.H
 const executablePath=process.env.HRPF_BROWSER_EXECUTABLE;
 const frontend=new URL('..',import.meta.url);
 let failContact=true, uploadNumber=0, submissions=0, failProjects=false;
+const newsletterActions = [];
 const project={title:'Synthetic managed project',slug:'fixture',summary:'Synthetic public project',focusArea:'Women’s Rights',workAreas:['womens-rights'],status:'Ongoing',location:'Pakistan',startYear:2026,image:null,blocks:[]};
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const api=createServer(async(req,res)=>{
@@ -19,6 +20,11 @@ const api=createServer(async(req,res)=>{
  else if(path==='/api/contact-messages') {await delay(1200);res.end(JSON.stringify({data:{status:'received',reference:'HRPF-MSG-012345678901234567890123'}}));}
  else if(path==='/api/form-uploads') {uploadNumber++;await delay(1100);res.end(JSON.stringify({data:{assetId:String(uploadNumber).padStart(24,'0')}}));}
  else if(path==='/api/complaints') {submissions++;await delay(1100);res.end(JSON.stringify({data:{status:'received',reference:'HRPF-TEST-012345678901234567890123'}}));}
+ else if (path === '/api/newsletter/action') {
+   const request = JSON.parse(Buffer.concat(body).toString());
+   newsletterActions.push(request);
+   res.end(JSON.stringify({data: {status: request.action === 'confirm' ? 'confirmed' : 'unsubscribed'}}));
+ }
  else if(path.startsWith('/api/'))res.end(JSON.stringify({data:[],meta:{page:1,pages:0}}));
  else {res.statusCode=404;res.end('{}');}
 });
@@ -103,6 +109,20 @@ try {
  await page.getByText('Synthetic managed project',{exact:true}).first().waitFor();
  await page.locator('.hrpf-navigation-progress').waitFor({state:'hidden'});
  console.log('PASS: an unavailable collection can be retried successfully without stale loading feedback.');
+ const newsletterUrl = `http://127.0.0.1:${port}/newsletter`;
+ await page.goto(`${newsletterUrl}#confirm=synthetic-confirm`);
+ await page.getByRole('button', {name: 'Confirm subscription', exact: true}).click();
+ await page.getByRole('status').getByText('Your HRPF newsletter subscription is confirmed.', {exact: true}).waitFor();
+ assert.equal(page.url(), newsletterUrl);
+ assert.equal(await page.goto(`${newsletterUrl}#unsubscribe=synthetic-unsubscribe`), null);
+ await page.getByRole('button', {name: 'Unsubscribe', exact: true}).click();
+ await page.getByRole('status').getByText('You have been unsubscribed from HRPF newsletter updates.', {exact: true}).waitFor();
+ assert.equal(page.url(), newsletterUrl);
+ assert.deepEqual(newsletterActions, [
+   {token: 'synthetic-confirm', action: 'confirm'},
+   {token: 'synthetic-unsubscribe', action: 'unsubscribe'},
+ ]);
+ console.log('PASS: confirmation and unsubscribe links work in the same newsletter tab.');
  assert.deepEqual(errors,[]);
  console.log('PASS: no browser JavaScript errors.');
 } finally {await browser?.close();child.kill('SIGTERM');api.close();}
