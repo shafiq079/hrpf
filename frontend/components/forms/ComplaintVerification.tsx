@@ -69,7 +69,7 @@ export default function ComplaintVerification({
           onError("Security verification could not load. Try again later.")
         }
       />
-      <div ref={element} translate="no" className="notranslate" role="group" aria-label="Security verification" />
+      <div ref={element} translate="no" className="notranslate" aria-label="Security verification" />
     </>
   );
 }

@@ -5,29 +5,34 @@ import PrimaryButton from "@/components/shared/PrimaryButton";
 import HeroVideo from "@/components/home/HeroVideo";
 import TranslationText from "@/components/translation/TranslationText";
 
-/** Home introduction with a solid reading area and the original hero footage. */
+/** Full-width video hero with a visible blue tint and readable copy. */
 export default function HeroSection() {
   return (
-    <section className="relative isolate border-b-4 border-teal bg-navy">
+    <section className="relative flex min-h-[560px] items-center overflow-hidden lg:min-h-[660px]">
       <HeroVideo />
 
-      <Container className="relative pb-10 pt-3 sm:pb-14 lg:py-24 xl:py-28">
-        <div className="max-w-2xl lg:w-1/2 lg:pe-10">
+      {/* The blue tint is strongest behind copy and lighter over the video. */}
+      <div
+        aria-hidden="true"
+        className="hrpf-home-overlay absolute inset-0"
+      />
+
+      <Container className="relative z-10 py-20 lg:py-28">
+        <div className="max-w-3xl">
           <h1
-            className="text-balance wrap-anywhere font-serif text-[clamp(2rem,7vw,3.5rem)] font-semibold leading-[1.1] text-white lg:text-[clamp(3rem,4.6vw,4.5rem)]"
+            className="font-serif text-[clamp(2.125rem,5vw,4rem)] font-semibold leading-[1.15] text-white [text-shadow:0_2px_8px_rgba(0,0,0,0.8)]"
           >
             <TranslationText>Human Rights Protection Foundation Pakistan</TranslationText>
           </h1>
-          <p className="mt-5 max-w-lg text-base leading-relaxed text-soft-gray sm:text-[17px]">
+          <p className="mt-6 max-w-xl text-base leading-relaxed text-white [text-shadow:0_2px_6px_rgba(0,0,0,0.9)] sm:text-[17px]">
             {home.hero}
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <PrimaryButton
               href="/our-work"
-              variant="light"
+              variant="navy"
               size="lg"
               icon={ArrowRight}
-              className="focus-visible:outline-white"
             >
               Explore Our Work
             </PrimaryButton>
@@ -37,7 +42,6 @@ export default function HeroSection() {
               size="lg"
               icon={AlertTriangle}
               iconPosition="left"
-              className="focus-visible:outline-white"
             >
               Report a Violation
             </PrimaryButton>

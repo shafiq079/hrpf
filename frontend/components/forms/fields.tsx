@@ -30,23 +30,23 @@ function FieldShell({
     [helperId, errorId].filter(Boolean).join(" ") || undefined;
 
   return (
-    <div className="min-w-0">
+    <div>
       <label
         htmlFor={id}
-        className="mb-1.5 block text-sm font-semibold text-navy"
+        className="mb-1.5 block text-sm font-medium text-text"
       >
         <TranslationText>{label}</TranslationText>
-        {required && <span aria-hidden="true" className="text-red-dark"> *</span>}
+        {required && <span className="text-red-dark"> *</span>}
         {required && <span className="sr-only"> (required)</span>}
       </label>
       {children(describedBy, Boolean(error))}
       {helper && (
-        <p id={helperId} className="mt-1.5 text-sm leading-snug text-muted">
+        <p id={helperId} className="mt-1.5 text-xs text-muted">
           <TranslationText>{helper}</TranslationText>
         </p>
       )}
       {error && (
-        <p id={errorId} className="mt-1.5 text-sm leading-snug font-medium text-red-dark">
+        <p id={errorId} className="mt-1.5 text-xs font-medium text-red-dark">
           <span className="notranslate" translate="no" lang="en" dir="ltr">{error}</span>
         </p>
       )}
@@ -55,9 +55,9 @@ function FieldShell({
 }
 
 const controlClasses =
-  "min-h-11 w-full border bg-white px-3 py-2.5 text-base text-text placeholder:text-muted";
-const borderOk = "border-control-border focus-visible:border-teal-dark";
-const borderErr = "border-red-dark focus-visible:outline-red-dark";
+  "w-full rounded-md border bg-white px-3 py-2.5 text-sm text-text placeholder:text-muted focus-visible:outline-none";
+const borderOk = "border-border focus-visible:border-teal";
+const borderErr = "border-red focus-visible:border-red";
 
 interface TextFieldProps {
   id: string;
@@ -259,9 +259,9 @@ export function CheckboxField({
           onChange={(event) => onChange(event.target.checked)}
           aria-invalid={Boolean(error)}
           aria-describedby={errorId}
-          className="mt-0.5 size-5 shrink-0 accent-teal-dark focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="mt-0.5 h-4 w-4 shrink-0 rounded border-border text-teal focus-visible:outline-2 focus-visible:outline-offset-2 accent-[var(--color-teal)]"
         />
-        <label htmlFor={id} className="cursor-pointer text-sm leading-relaxed text-text">
+        <label htmlFor={id} className="text-sm leading-relaxed text-text">
           {typeof label === "string" ? <TranslationText>{label}</TranslationText> : label}
         </label>
       </div>

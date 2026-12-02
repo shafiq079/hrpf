@@ -19,7 +19,6 @@ type BlogRow = {
   status: string;
   details?: { category?: string };
 };
-
 export default function BlogConsole() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
@@ -173,18 +172,18 @@ export default function BlogConsole() {
       </Container>
     );
   return (
-    <Container className="py-5 sm:py-12">
+    <Container className="py-10 sm:py-14">
       {allowed && <AdminNavigation />}
       {user && (
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-border pb-2">
-          <p className="min-w-0 text-sm wrap-anywhere text-muted">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+          <p className="text-sm text-muted">
             {user.name} · {user.email}
           </p>
           <button
             type="button"
             disabled={busy}
             onClick={() => void logout()}
-            className="hrpf-admin-row-action text-navy"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-navy"
           >
             <LogOut size={16} aria-hidden="true" />
             Sign out
@@ -250,7 +249,7 @@ export default function BlogConsole() {
           <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
             <div>
               <p className="eyebrow">Content management</p>
-              <h1 className="mt-2 text-3xl sm:text-4xl">Blogs</h1>
+              <h1 className="mt-2 text-3xl">Blogs</h1>
               <p className="mt-3 text-sm text-muted">
                 Write a complete article with photographs and sources. Save
                 privately or publish it to the website.
@@ -272,7 +271,7 @@ export default function BlogConsole() {
             {rows.map((row) => (
               <article
                 key={row.id}
-                className="hrpf-admin-record"
+                className="flex flex-col gap-5 border border-border bg-white p-5 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0">
                   <span
@@ -280,21 +279,21 @@ export default function BlogConsole() {
                   >
                     {row.status === "published" ? "Published" : "Draft"}
                   </span>
-                  <h2 className="mt-3 text-xl wrap-anywhere">
+                  <h2 className="mt-3 break-words text-xl">
                     {row.title[row.locale] || row.title.en}
                   </h2>
                   <p className="mt-2 text-sm text-muted">
                     {row.details?.category || "HRPF Blogs"}
                   </p>
                 </div>
-                <div className="hrpf-admin-record-actions">
+                <div className="flex shrink-0 flex-wrap gap-x-5 gap-y-3">
                   <button
                     type="button"
                     disabled={busy}
                     onClick={() => void edit(row.id)}
-                    className="hrpf-admin-row-action text-teal-dark"
+                    className="inline-flex items-center gap-2 text-sm font-semibold text-teal-dark"
                   >
-                    <Pencil size={16} aria-hidden="true" />
+                    <Pencil size={16} />
                     Edit
                   </button>
                   {row.status === "published" && (
@@ -303,16 +302,16 @@ export default function BlogConsole() {
                         href={`/blogs/${row.slug}${row.locale === "ur" ? "?locale=ur" : ""}`}
                         target="_blank"
                         rel="noopener"
-                        className="hrpf-admin-row-action text-navy"
+                        className="inline-flex items-center gap-2 text-sm font-semibold text-navy"
                       >
                         View
-                        <ExternalLink size={15} aria-hidden="true" />
+                        <ExternalLink size={15} />
                       </Link>
                       <button
                         type="button"
                         disabled={busy}
                         onClick={() => void act(row, "withdraw")}
-                        className="hrpf-admin-row-action text-navy"
+                        className="text-sm font-semibold text-navy"
                       >
                         Withdraw
                       </button>
@@ -322,7 +321,7 @@ export default function BlogConsole() {
                     type="button"
                     disabled={busy}
                     onClick={() => void act(row, "delete")}
-                    className="hrpf-admin-row-action text-red-dark"
+                    className="text-sm font-semibold text-red-dark"
                   >
                     Delete
                   </button>
@@ -352,7 +351,7 @@ export default function BlogConsole() {
             <button
               type="button"
               disabled={page === 1 || busy}
-              className="min-h-11 border border-border px-4 py-2 text-sm disabled:opacity-40"
+              className="border border-border px-4 py-2 text-sm disabled:opacity-40"
               onClick={() => {
                 setBusy(true);
                 setPage((value) => value - 1);
@@ -364,7 +363,7 @@ export default function BlogConsole() {
             <button
               type="button"
               disabled={rows.length < 20 || busy || page >= 1000}
-              className="min-h-11 border border-border px-4 py-2 text-sm disabled:opacity-40"
+              className="border border-border px-4 py-2 text-sm disabled:opacity-40"
               onClick={() => {
                 setBusy(true);
                 setPage((value) => value + 1);

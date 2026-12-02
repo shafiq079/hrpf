@@ -26,9 +26,9 @@ export default function NewsCard({ article, dateLabel }: NewsCardProps) {
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
         />
       </div>
-      <div className="flex flex-1 flex-col border-t border-border p-4 sm:p-6">
+      <div className="flex flex-1 flex-col p-6">
         <p className="eyebrow"><TranslationText>{category}</TranslationText></p>
-        <h3 className="mt-2 text-[19px] leading-snug font-semibold wrap-anywhere">
+        <h3 className="mt-2 text-[19px] font-semibold leading-snug">
           <Link
             href={href}
             className="transition-colors hover:text-teal-dark focus-visible:text-teal-dark"
@@ -50,7 +50,7 @@ export default function NewsCard({ article, dateLabel }: NewsCardProps) {
         </p>
         <Link
           href={href}
-          className="group/link mt-3 inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-semibold text-teal-dark underline-offset-4 transition-colors hover:text-navy hover:underline"
+          className="group/link mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-dark transition-colors hover:text-navy"
           aria-label={`Read the story: ${title}`}
         >
           <TranslationText>Read Story

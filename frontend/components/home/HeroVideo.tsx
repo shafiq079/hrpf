@@ -37,13 +37,13 @@ export default function HeroVideo() {
   }, []);
 
   return (
-    <div className="relative h-[clamp(11rem,45vw,21rem)] lg:absolute lg:inset-y-0 lg:inset-e-0 lg:inset-s-1/2 lg:h-auto" aria-hidden="true">
+      <div className="absolute inset-0" aria-hidden="true">
         <AppImage
           src={`${base}/poster.webp`}
           alt=""
           fill
           priority
-        sizes="(min-width: 1024px) 50vw, 100vw"
+          sizes="100vw"
           className="object-cover"
         />
         <video
@@ -62,7 +62,6 @@ export default function HeroVideo() {
             video.current?.load();
           }}
         />
-      <div className="hrpf-home-overlay absolute inset-0" />
       </div>
   );
 }

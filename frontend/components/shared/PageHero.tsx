@@ -48,14 +48,14 @@ export default function PageHero({
   const isCenter = align === "center";
 
   return (
-    <section className="hrpf-page-hero relative flex min-h-[var(--hero-min-height,300px)] items-end border-b-4 border-teal bg-navy sm:min-h-[var(--hero-min-height,380px)] sm:items-center">
+    <section className="hrpf-page-hero relative flex min-h-[var(--hero-min-height,340px)] items-center overflow-hidden bg-navy sm:min-h-[var(--hero-min-height,380px)]">
       <HeroBackdrop
         image={heroImage}
         backgroundImage={backgroundImage}
         centered={isCenter}
       />
 
-      <Container className="relative z-10 pt-12 pb-9 sm:py-16 lg:py-20">
+      <Container className="relative z-10 py-14 sm:py-16 lg:py-20">
         <div
           className={isCenter ? "mx-auto max-w-3xl text-center" : "max-w-3xl"}
         >
@@ -71,12 +71,12 @@ export default function PageHero({
               <TranslationText>{eyebrow}</TranslationText>
             </p>
           )}
-          <Heading className="mt-3 font-serif text-[clamp(1.875rem,4vw,3rem)] leading-[1.13] font-semibold wrap-anywhere text-white">
+          <Heading className="mt-3 font-serif text-[30px] font-semibold leading-tight text-white sm:text-[38px] lg:text-[44px]">
             <TranslationText>{title}</TranslationText>
           </Heading>
           {description && (
             <p
-              className={`mt-4 text-base leading-relaxed text-white/95 ${
+              className={`mt-4 text-[15px] leading-relaxed text-white/95 sm:text-base ${
                 isCenter ? "mx-auto max-w-2xl" : "max-w-2xl"
               }`}
             >
