@@ -15,7 +15,7 @@ if (!env.TEST_REDIS_URL) {
   });
   env.TEST_REDIS_URL = `redis://127.0.0.1:${port}`;
 }
-const child = spawn(process.execPath, ['--import', 'tsx', '--test', 'test/integration.test.ts'], { stdio: 'inherit', env });
+const child = spawn(process.execPath, ['--import', 'tsx', '--test', 'test/integration.test.ts', 'test/staging-accounts.integration.test.ts'], { stdio: 'inherit', env });
 const code = await new Promise(resolve => child.once('exit', code => resolve(code ?? 1)));
 if (redis) redis.kill('SIGTERM');
 process.exitCode = code;

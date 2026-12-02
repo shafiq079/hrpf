@@ -142,6 +142,30 @@ HTTP 200 and `X-HRPF-Environment: staging`. Create the initial administrator
 against the isolated database and use synthetic accounts and uploads for the
 acceptance run.
 
+### Initial staging accounts on the free service
+
+For an empty staging User collection, set these privately on the staging API:
+
+- `STAGING_CREATE_TEST_ACCOUNTS=true`
+- `SEED_ADMIN_EMAIL` to an inbox controlled by the owner
+- `SEED_ADMIN_PASSWORD` to a new temporary password of 12–200 characters
+
+Save and deploy. Before starting the API, the opt-in setup connects explicitly to
+`hrpf_staging` and creates a super administrator at that email, an editor at
+`editor@hrpf-staging.invalid`, and a case manager at
+`case-manager@hrpf-staging.invalid`. They use the temporary password with separate
+salted hashes. The `.invalid` addresses are test logins, not mail destinations.
+The setup sends no email and adds no public content or casework.
+
+Check for `Staging test accounts created` in Render logs, then remove
+`STAGING_CREATE_TEST_ACCOUNTS` and `SEED_ADMIN_PASSWORD` and save and deploy again.
+The setup never changes an existing User collection, including on repeated or
+concurrent starts, and refuses other runtime/database/upload namespaces before
+connecting. Keep `ADMIN_NOTIFY_EMAILS` directed to the controlled test inbox for
+hosted email checks. Use `/admin/projects` to sign in; there is no `/admin/login`
+route. Existing accounts should be used if the setup reports that they were
+preserved.
+
 ## Acceptance before public use
 
 Use dummy identity details with inboxes you control. Verify API liveness/readiness,

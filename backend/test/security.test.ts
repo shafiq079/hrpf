@@ -9,10 +9,23 @@ import { cloudinaryProvider, inspectUpload } from '../src/services/uploads.js';
 import { complaintInput } from '../src/http/contracts.js';
 import { createRedisServices } from '../src/infrastructure/redis-services.js';
 import { turnstileVerifier } from '../src/services/forms.js';
+import { stagingAccountInput } from '../src/infrastructure/staging-accounts.js';
 import express from 'express';
 import request from 'supertest';
 import { ApiError } from '../src/http/errors.js';
 const env = parseEnv({ NODE_ENV: 'test', JWT_ACCESS_SECRET: 'a'.repeat(64), JWT_REFRESH_SECRET: 'b'.repeat(64) });
+test('staging account setup rejects live targets and never includes credentials in configuration errors', () => {
+  const staging = parseEnv({ NODE_ENV: 'production', FRONTEND_URL: 'https://preview.example.org',
+    MONGODB_URI: 'mongodb://localhost', MONGODB_DB_NAME: 'hrpf_staging', CLOUDINARY_NAMESPACE: 'hrpf/staging' });
+  const input = { SEED_ADMIN_EMAIL: 'admin@example.org', SEED_ADMIN_PASSWORD: 'synthetic-staging-password' };
+  for (const target of [env, { ...staging, MONGODB_DB_NAME: 'hrpf_prod' },
+    { ...staging, CLOUDINARY_NAMESPACE: 'hrpf/prod' as const }, { ...staging, NODE_ENV: 'development' as const }]) {
+    assert.throws(() => stagingAccountInput(target, input), /requires the hosted hrpf_staging/);
+  }
+  assert.throws(() => stagingAccountInput(staging, { ...input, SEED_ADMIN_PASSWORD: 'secret' }), error =>
+    error instanceof Error && error.message.includes('SEED_ADMIN_PASSWORD') && !error.message.includes('secret'));
+  assert.throws(() => stagingAccountInput(staging, { ...input, SEED_ADMIN_EMAIL: 'editor@hrpf-staging.invalid' }), /reserved/);
+});
 test('password hashing uses per-password salts and rejects incorrect passwords', async () => {
   const hash = await hashPassword('twelve-characters-plus');
   assert.ok(hash.startsWith('scrypt$131072$8$1$'));
