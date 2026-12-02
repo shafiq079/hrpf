@@ -124,17 +124,18 @@ owner-environment end-to-end run.
 
 ## Hosted staging
 
-Deploy a separate Render Web Service from `development`, with the same backend
-root, build, start and health check as above. Use `NODE_ENV=production` for HTTPS
-and secure session cookies. Set `MONGODB_DB_NAME=hrpf_staging` and
-`CLOUDINARY_NAMESPACE=hrpf/staging`. Use a MongoDB login restricted to the
-staging database, a separate Redis endpoint, and staging upload credentials.
-Supply fresh JWT, identity encryption and lookup keys. Use synthetic records
-and test mail destinations. Configure a staging Turnstile widget and the exact
-review hostname so its site verification includes the expected action and hostname.
+Create a separate Render Blueprint from `development` with Blueprint Path
+`render.staging.yaml`. It defines one free web service and expects its own
+Redis URL, so it can use a separate datastore outside the live Render workspace.
+Its database and upload namespace are `hrpf_staging` and `hrpf/staging`.
+Render generates the staging JWT and lookup keys. Supply a fresh 32-byte
+hex-encoded identity encryption key and the other prompted values privately.
+Use a MongoDB login restricted to the staging database, staging upload
+credentials, and test mail destinations. Configure a staging Turnstile widget
+for the review hostname with the site's expected actions.
 
-Set `FRONTEND_URL` to the exact HTTPS development preview origin and configure
-`INTERNAL_API_URL` and `NEXT_PUBLIC_TURNSTILE_SITE_KEY` for the `development`
+Confirm `FRONTEND_URL` matches the exact HTTPS development preview origin and
+configure `INTERNAL_API_URL` and `NEXT_PUBLIC_TURNSTILE_SITE_KEY` for the `development`
 branch in Vercel's Preview environment. Rebuild the preview. Before any form
 or admin write, request `/api/health/ready` through the preview and check for
 HTTP 200 and `X-HRPF-Environment: staging`. Create the initial administrator

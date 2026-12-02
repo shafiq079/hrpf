@@ -1,0 +1,54 @@
+services:
+  - type: web
+    name: hrpf-api-staging
+    runtime: node
+    plan: free
+    branch: development
+    rootDir: backend
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health/ready
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_DB_NAME
+        value: hrpf_staging
+      - key: CLOUDINARY_NAMESPACE
+        value: hrpf/staging
+      - key: FRONTEND_URL
+        value: https://hrpf-git-development-shafiq-ur-rehmans-projects-bb951398.vercel.app
+      - key: TURNSTILE_HOSTNAMES
+        value: hrpf-git-development-shafiq-ur-rehmans-projects-bb951398.vercel.app
+      - key: EMAIL_PROVIDER
+        value: resend
+      - key: EMAIL_DELIVERY_MODE
+        value: embedded
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: CNIC_HASH_KEY
+        generateValue: true
+      - key: DATA_ENCRYPTION_KEY
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: TURNSTILE_SECRET_KEY
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: ADMIN_NOTIFY_EMAILS
+        sync: false
