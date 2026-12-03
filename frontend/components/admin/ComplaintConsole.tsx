@@ -337,14 +337,14 @@ export default function ComplaintConsole() {
               </h3>
               <ul className="mt-3 space-y-3">
                 {detail.files.map((file) => (
-                  <li key={file.id}>
+                  <li key={file.id} className="min-w-0">
                     <a
                       href={`/api/admin/assets/${file.id}/content`}
-                      className="text-sm font-semibold text-teal-dark underline"
+                      className="inline-block max-w-full wrap-anywhere text-sm font-semibold text-teal-dark underline"
                     >
                       {file.label}: {file.name}
                     </a>
-                    <span className="ml-2 text-xs text-muted">
+                    <span className="mt-1 block text-xs text-muted">
                       {Math.ceil(file.bytes / 1024)} KB
                     </span>
                   </li>

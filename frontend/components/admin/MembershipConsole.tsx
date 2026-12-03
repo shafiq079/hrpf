@@ -365,24 +365,26 @@ export default function MembershipConsole() {
                       <dt className="text-sm font-semibold text-navy">
                         {answerLabels[key as keyof Answers] || key}
                       </dt>
-                      {key === "importantNote" && (
-                        <p className="mt-2 text-xs text-muted">
-                          {importantNote}
+                      <dd>
+                        {key === "importantNote" && (
+                          <p className="mt-2 text-xs text-muted">
+                            {importantNote}
+                          </p>
+                        )}
+                        {key === "confirmationMessage" && (
+                          <p className="mt-2 text-xs text-muted">
+                            {confirmationMessage}
+                          </p>
+                        )}
+                        <p
+                          translate="no"
+                          dir="auto"
+                          className="mt-2 whitespace-pre-wrap wrap-anywhere text-sm leading-relaxed"
+                        >
+                          {Array.isArray(value)
+                            ? value.join("; ")
+                            : value || "Not provided"}
                         </p>
-                      )}
-                      {key === "confirmationMessage" && (
-                        <p className="mt-2 text-xs text-muted">
-                          {confirmationMessage}
-                        </p>
-                      )}
-                      <dd
-                        translate="no"
-                        dir="auto"
-                        className="mt-2 whitespace-pre-wrap wrap-anywhere text-sm leading-relaxed"
-                      >
-                        {Array.isArray(value)
-                          ? value.join("; ")
-                          : value || "Not provided"}
                       </dd>
                     </div>
                   ))}

@@ -94,7 +94,7 @@ export default function MobileNavigation({
             type="button"
             onClick={onClose}
             aria-label="Close menu"
-            className="flex h-10 w-10 items-center justify-center rounded-md border border-border text-navy transition-colors hover:bg-navy/5"
+            className="flex h-11 w-11 items-center justify-center rounded-md border border-border text-navy transition-colors hover:bg-navy/5"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -122,7 +122,7 @@ export default function MobileNavigation({
                       onClick={() =>
                         setExpanded(expanded === item.label ? null : item.label)
                       }
-                      className="p-2 text-muted"
+                      className="flex min-h-11 min-w-11 items-center justify-center p-2 text-muted"
                     >
                       <ChevronDown
                         className={`h-5 w-5 transition-transform duration-150 ${
@@ -133,14 +133,14 @@ export default function MobileNavigation({
                     </button>
                   </div>
                   {expanded === item.label && (
-                    <ul id={`mobile-${item.label.replaceAll(" ", "-")}`} className="pb-2 pl-3">
+                    <ul id={`mobile-${item.label.replaceAll(" ", "-")}`} className="pb-2 ps-3">
                       {item.children.map((child) => (
                         <li key={`${child.label}-${child.href}`}>
                           <Link
                             href={child.href}
                             aria-current={current(child.href)}
                             onClick={onClose}
-                            className="block py-2 text-sm text-muted transition-colors hover:text-teal-dark aria-[current=page]:text-teal-dark aria-[current=page]:underline"
+                            className="flex min-h-11 items-center py-2 text-sm text-muted transition-colors hover:text-teal-dark aria-[current=page]:text-teal-dark aria-[current=page]:underline"
                           >
                             <TranslationText>{child.label}</TranslationText>
                           </Link>

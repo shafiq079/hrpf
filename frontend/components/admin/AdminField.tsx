@@ -5,7 +5,7 @@ import {
   type ReactElement, type ReactNode,
 } from "react";
 
-type ControlProps = { id?: string; "aria-describedby"?: string };
+type ControlProps = { id?: string; "aria-describedby"?: string; required?: boolean };
 
 /** Keep the label separate so its emphasis never becomes the input's weight. */
 export function AdminField({ label, children, hint }: {
@@ -24,6 +24,9 @@ export function AdminField({ label, children, hint }: {
     <div className="min-w-0">
       <label htmlFor={controlId} className="block text-sm font-semibold leading-6 text-navy">
         {label}
+        {control?.props.required && !/\brequired\b/i.test(label) ? (
+          <span className="font-normal text-muted"> (required)</span>
+        ) : null}
       </label>
       {items.map(child => control && child === control ? cloneElement(control, {
         id: controlId,

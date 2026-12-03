@@ -75,7 +75,7 @@ export default function PrimaryButton(props: PrimaryButtonProps) {
   } = props;
 
   const classes = [
-    "group inline-flex items-center justify-center gap-2 rounded-md font-semibold",
+    "group inline-flex min-h-11 items-center justify-center gap-2 rounded-md font-semibold",
     "transition-colors duration-150",
     "focus-visible:outline-2 focus-visible:outline-offset-2",
     "disabled:cursor-not-allowed disabled:opacity-60",

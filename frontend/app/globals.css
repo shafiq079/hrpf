@@ -358,6 +358,9 @@ html[lang="ps"], html[lang="sd"] {
 /* Action feedback remains above menus and editors, with readable long errors. */
 [data-sonner-toaster] { z-index: 10000 !important; }
 .hrpf-toast { overflow-wrap: anywhere; }
+[data-sonner-toaster][data-sonner-theme="light"] .hrpf-toast {
+  --success-text: #166534;
+}
 @media (prefers-reduced-motion: reduce) {
   [data-sonner-toast] { transition: none !important; animation: none !important; }
 }
