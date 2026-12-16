@@ -119,9 +119,10 @@ export function createUploads(env: Environment, forms: FormsService, provider: U
         throw error;
       }
     },
-    async admin(req: Request, userId: string, purpose: 'content' | 'certificate') {
-      const upload = await readUpload(req), type = await inspectUpload(upload);
-      const stored = await provider.store(upload, `${env.CLOUDINARY_NAMESPACE}/${purpose}`, type.ext);
+    async admin(req: Request, userId: string, purpose: 'content' | 'certificate' | 'audit') {
+      const upload = await readUpload(req), type = await inspectUpload(upload, purpose === 'audit');
+      if (purpose === 'audit' && !['pdf', 'docx'].includes(type.ext)) throw new ApiError(400, 'UNSUPPORTED_FILE', 'Audit reports accept PDF or Word DOCX files only.');
+      const stored = await provider.store(upload, `${env.CLOUDINARY_NAMESPACE}/${purpose}`, type.ext, purpose === 'audit');
       try {
         const asset = await Asset.create({ ...stored, sha256: digest(upload.bytes), ownerId: userId, purpose, visibility: 'restricted', scanStatus: 'type_checked', stagingExpiresAt: new Date(Date.now() + 86400000) });
         return { assetId: asset.id, format: asset.format, bytes: asset.bytes, scanStatus: asset.scanStatus };

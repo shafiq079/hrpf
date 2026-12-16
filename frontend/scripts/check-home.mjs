@@ -37,6 +37,7 @@ const api=createServer((req,res)=>{
  }
  else if(!empty&&(path==='/api/projects/real-project'||path==='/api/blogs/real-news'))res.end(JSON.stringify({data:path.includes('projects')?project:news}));
  else if(path==='/api/reports')res.end(JSON.stringify({data:empty?[]:[{id:'012345678901234567890125',title:'Published progress report',summary:'Report summary',edition:'public-edition',releaseNote:'Reviewed public edition; case annexes omitted.',pages:26,format:'pdf',bytes:650000,view:'/api/documents/reports/012345678901234567890125/view',year:2025,slug:'progress-report',file:'/api/public-assets/012345678901234567890125',download:'/api/reports/012345678901234567890125/download'}],meta:{pages:empty?0:1}}));
+ else if(path==='/api/audit-reports')res.end(JSON.stringify({data:empty?[]:[...[2021,2026,2025,2024,2023,2022].map(year=>({id:`audit-${year}`,title:`HRPF Audit Report ${year}`,year,slug:`audit-${year}`,reportType:'financial',summary:'Original financial audit',pages:8,format:'pdf',bytes:2000000,coverageEnd:`${year}-06-30T00:00:00.000Z`,view:`/api/documents/audit-reports/audit-${year}/view`,download:`/api/documents/audit-reports/audit-${year}/download`})),{id:'pcp',title:'PCP Performance Evaluation 2021–2023',year:2023,startYear:2021,slug:'pcp',reportType:'pcp-evaluation',summary:'Record-based performance evaluation',releaseNote:'The supplied document is marked Draft Performance Evaluation Report.',format:'docx',download:'/api/documents/audit-reports/pcp/download'}],meta:{pages:empty?0:1}}));
  else if(path==='/api/certificates')res.end(JSON.stringify({data:empty?[]:[{id:'012345678901234567890126',title:'Released registration certificate',issuer:'Test issuer',summary:'Historical registration document',releaseNote:'Historical document; no renewal asserted.',expiresAt:'2023-05-15T00:00:00.000Z',validFrom:'2022-05-16T00:00:00.000Z',format:'jpg',view:'/api/documents/certificates/012345678901234567890126/view',download:'/api/documents/certificates/012345678901234567890126/download',file:'/api/public-assets/012345678901234567890126'}]}));
  else if(path==='/api/gallery'){
   const query=new URL(req.url,'http://localhost').searchParams,category=query.get('category');
@@ -62,6 +63,11 @@ const read=async(path='/')=>{const r=await fetch(`http://127.0.0.1:${port}${path
 try{
  const deadline=Date.now()+20000;while(true){try{await read();break;}catch{if(Date.now()>deadline||child.exitCode!==null)throw new Error(logs);await new Promise(r=>setTimeout(r,100));}}
  await checkSecurityHeaders(`http://127.0.0.1:${port}`);
+ const audit=(await read('/about/audit-reports')).html.match(/<main\b[\s\S]*?<\/main>/)[0];
+ for(const text of ['Annual audit reports','PCP performance evaluation','2021–2023','Download Word document','Draft Performance Evaluation Report','30 June 2026','/api/documents/audit-reports/audit-2026/view'])assert.ok(audit.includes(text),'Audit page detail: '+text);
+ const yearly=[...audit.matchAll(/id="document-audit-(\d{4})"/g)].map(m=>Number(m[1]));assert.deepEqual(yearly,[2026,2025,2024,2023,2022,2021]);
+ const pcp=audit.match(/id="document-pcp"[\s\S]*?<\/li>/)[0];assert.ok(!pcp.includes('View PDF'));assert.ok(pcp.includes('/api/documents/audit-reports/pcp/download'));
+
  await checkAuditAccessibility(read, `http://127.0.0.1:${port}`);
  await checkSocialPreviews(`http://127.0.0.1:${port}`);
  let page=await read();assert.equal(page.status,200);assert.equal(((page.html.match(/<main\b[^>]*>[\s\S]*?<\/main>/)?.[0]??'').match(/<section/g)||[]).length,9,'All original homepage sections remain');

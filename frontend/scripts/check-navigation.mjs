@@ -38,7 +38,7 @@ export async function checkNavigation(read, port) {
   }
   let page = await read();
   const header = page.html.match(/<header[\s\S]*?<\/header>/)[0];
-  for (const label of ['Our Work','Projects','Blogs','Gallery','Media Coverage','TV Interviews','Contact','About Us','Who We Are','Profile','Mission and Vision','Aims and Objectives','Message of CEO','Board of Directors','Our Team','Registration and Certificates','Progress Reports','Become a Member','File a Complaint']) {
+  for (const label of ['Our Work','Projects','Blogs','Gallery','Media Coverage','TV Interviews','Contact','About Us','Who We Are','Profile','Mission and Vision','Aims and Objectives','Message of CEO','Board of Directors','Our Team','Registration and Certificates','Progress Reports','Audit Reports','Become a Member','File a Complaint']) {
     assert.ok(header.includes(label), `Menu item: ${label}`);
   }
   for (const label of ['Impact','News','Reports','Internships','Our People','Governance','Volunteer','Get Involved','Get Help','Campaigns','Events','Careers']) {

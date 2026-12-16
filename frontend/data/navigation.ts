@@ -23,6 +23,7 @@ export const mainNavigation: NavItem[] = [
       { label: "Our Team", href: "/about/our-team" },
       { label: "Registration and Certificates", href: "/about/registration-and-certificates" },
       { label: "Progress Reports", href: "/about/progress-reports" },
+      { label: "Audit Reports", href: "/about/audit-reports" },
     ],
   },
   {
@@ -78,6 +79,7 @@ export const footerSupportLinks: NavLink[] = [
   { label: "File a Complaint", href: "/file-a-complaint" },
   { label: "Become a Member", href: "/become-a-member" },
   { label: "Progress Reports", href: "/about/progress-reports" },
+  { label: "Audit Reports", href: "/about/audit-reports" },
 ];
 
 // Accessibility remains at /accessibility but is temporarily hidden from public navigation.
