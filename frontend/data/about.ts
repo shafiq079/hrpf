@@ -9,6 +9,6 @@ export const aboutSections = [
   { slug: "board-of-directors", label: "Board of Directors", description: "Meet the directors and office bearers listed in HRPF’s organisation documents." },
   { slug: "our-team", label: "Our Team", description: "The operational team supporting HRPF’s day-to-day work." },
   { slug: "registration-and-certificates", label: "Registration and Certificates", description: "View organisation documents approved for public release." },
-  { slug: "audit-reports", label: "Audit Reports", description: "Explore HRPF’s annual audit reports by year and its PCP performance evaluation." },
   { slug: "progress-reports", label: "Progress Reports", description: "Read published reports on HRPF’s work and progress." },
+  { slug: "audit-reports", label: "Audit Reports", description: "Explore HRPF’s annual audit reports by year and its PCP performance evaluation." },
 ] as const;
