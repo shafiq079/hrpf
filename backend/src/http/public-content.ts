@@ -7,7 +7,7 @@ import { Router } from 'express';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { z } from 'zod';
-import { Asset, BlogCategory, BlogPost, BoardMember, TeamMember, Certificate, GalleryItem, VideoInterview, Report, Setting, Project } from '../domain/models.js';
+import { Asset, BlogCategory, BlogPost, BoardMember, TeamMember, Certificate, GalleryItem, VideoInterview, Report, AuditReport, Setting, Project } from '../domain/models.js';
 import type { UploadProvider } from '../services/uploads.js';
 import { ApiError, unavailable, validate } from './errors.js';
 import { canonicalVideoPattern, videoLink } from '../services/video-links.js';
@@ -35,7 +35,7 @@ export function publicBlocks(blocks: { type: string; text?: string | null; items
 }
 export async function releasedAsset(assetId: mongoose.Types.ObjectId | undefined, entityType: string, entityId: mongoose.Types.ObjectId) {
   if (!assetId) return null;
-  return Asset.findOne({ _id: assetId, entityType, entityId, purpose: entityType === 'Certificate' ? 'certificate' : 'content', deliveryType: 'authenticated', visibility: 'public', scanStatus: { $in: ['clean', 'type_checked'] }, claimStatus: 'claimed' }).select('format bytes width height').lean();
+  return Asset.findOne({ _id: assetId, entityType, entityId, purpose: entityType === 'Certificate' ? 'certificate' : entityType === 'AuditReport' ? 'audit' : 'content', deliveryType: 'authenticated', visibility: 'public', scanStatus: { $in: ['clean', 'type_checked'] }, claimStatus: 'claimed' }).select('format bytes width height').lean();
 }
 export function publicRouter(provider: UploadProvider, redis?: RedisServices, ttl = 300) {
   const router = Router();
@@ -138,25 +138,26 @@ export function publicRouter(provider: UploadProvider, redis?: RedisServices, tt
     const documents = await Promise.all((row.documents ?? []).map(async item => await releasedAsset(item.asset.assetId, 'Project', row._id) ? { file: `/api/public-assets/${item.asset.assetId}`, label: item.label } : null));
     return ({data:{...await projectView(row,locale),blocks:publicBlocks(row.blocks),details:row.details ?? {},gallery:gallery.filter(Boolean),documents:documents.filter(Boolean)}});
   });
-  for (const kind of ['gallery', 'reports', 'certificates'] as const) {
-    cachedGet(`/${kind}`, publicQuery, [kind === 'gallery' ? GalleryItem : kind === 'reports' ? Report : Certificate], async req => {
+  for (const kind of ['gallery', 'reports', 'certificates', 'audit-reports'] as const) {
+    cachedGet(`/${kind}`, publicQuery, [kind === 'gallery' ? GalleryItem : kind === 'reports' ? Report : kind === 'audit-reports' ? AuditReport : Certificate], async req => {
       const { locale, page, limit, category, q } = validate(publicQuery, req.query);
-      const model = kind === 'gallery' ? GalleryItem : kind === 'reports' ? Report : Certificate;
-      const entityType = kind === 'gallery' ? 'GalleryItem' : kind === 'reports' ? 'Report' : 'Certificate';
+      const model = kind === 'gallery' ? GalleryItem : kind === 'reports' ? Report : kind === 'audit-reports' ? AuditReport : Certificate;
+      const entityType = kind === 'gallery' ? 'GalleryItem' : kind === 'reports' ? 'Report' : kind === 'audit-reports' ? 'AuditReport' : 'Certificate';
       const field = kind === 'gallery' ? 'asset' : kind === 'reports' ? 'publicPdf' : 'publicFile';
       const filter = { ...publicationFilter(), ...(kind === 'gallery' ? { reviewStatus: 'approved', duplicateOf: null, ...(category ? { category } : {}), ...(q ? { [`title.${locale}`]: { $regex: q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' } } : {}) } : { releaseReview: 'approved' }) };
       if (kind !== 'gallery') Object.assign(filter, { $expr: { $ne: [`$${field}.assetId`, { $ifNull: [kind === 'reports' ? '$restrictedOriginal.assetId' : '$original.assetId', null] }] } });
       // Join before pagination/counting: a missing, restricted or mismatched file is never listed.
       const results = await model.aggregate([
-        { $match: filter }, { $lookup: { from: Asset.collection.name, let: { file: `$${field}.assetId`, entity: '$_id' }, pipeline: [{ $match: { $expr: { $and: [{ $eq: ['$_id', '$$file'] }, { $eq: ['$entityId', '$$entity'] }, { $eq: ['$entityType', entityType] }] }, purpose: kind === 'certificates' ? 'certificate' : 'content', deliveryType: 'authenticated', visibility: 'public', scanStatus: { $in: ['clean', 'type_checked'] }, claimStatus: 'claimed', ...(kind === 'reports' ? { format: 'pdf' } : kind === 'gallery' ? { format: { $in: ['jpg', 'jpeg', 'png', 'webp'] } } : {}) } }], as: 'released' } },
-        { $match: { 'released.0': { $exists: true } } }, { $sort: { sortOrder: 1, _id: 1 } },
+        { $match: filter }, { $lookup: { from: Asset.collection.name, let: { file: `$${field}.assetId`, entity: '$_id' }, pipeline: [{ $match: { $expr: { $and: [{ $eq: ['$_id', '$$file'] }, { $eq: ['$entityId', '$$entity'] }, { $eq: ['$entityType', entityType] }] }, purpose: kind === 'certificates' ? 'certificate' : kind === 'audit-reports' ? 'audit' : 'content', deliveryType: 'authenticated', visibility: 'public', scanStatus: { $in: ['clean', 'type_checked'] }, claimStatus: 'claimed', ...(kind === 'reports' ? { format: 'pdf' } : kind === 'audit-reports' ? { format: { $in: ['pdf', 'docx'] } } : kind === 'gallery' ? { format: { $in: ['jpg', 'jpeg', 'png', 'webp'] } } : {}) } }], as: 'released' } },
+        { $match: { 'released.0': { $exists: true } } }, { $sort: kind === 'audit-reports' ? { year: -1, sortOrder: 1, _id: 1 } : { sortOrder: 1, _id: 1 } },
         { $facet: { rows: [{ $skip: (page - 1) * limit }, { $limit: limit }], count: [{ $count: 'total' }] } },
       ]);
       const result = results[0], total = result.count[0]?.total ?? 0;
       const data = result.rows.map((r: Record<string, any>) => {
         const base = { id: String(r._id), title: r.title?.[locale] ?? '', file: `/api/public-assets/${r.released[0]._id}` };
         if (kind === 'gallery') return { ...base, category: r.category, alt: r.alt?.[locale] ?? '', caption: r.caption?.[locale] ?? '', treatment: r.treatment, mediaType: r.mediaType ?? r.sourceImageType ?? 'photo', sourceName: r.sourceName ?? '', sourceUrl: https.safeParse(r.sourceUrl).success ? r.sourceUrl : '', eventDate: r.eventDate?.toISOString().slice(0,10), width: r.released[0].width, height: r.released[0].height };
-        const document = { ...base, format: r.released[0].format, bytes: r.released[0].bytes, summary: r.summary?.[locale] ?? '', releaseNote: r.releaseNote?.[locale] ?? '', view: `/api/documents/${kind}/${r._id}/view`, download: kind === 'reports' ? `/api/reports/${r._id}/download` : `/api/documents/certificates/${r._id}/download` };
+        const document = { ...base, format: r.released[0].format, bytes: r.released[0].bytes, summary: r.summary?.[locale] ?? '', releaseNote: r.releaseNote?.[locale] ?? '', view: `/api/documents/${kind}/${r._id}/view`, download: kind === 'reports' ? `/api/reports/${r._id}/download` : `/api/documents/${kind}/${r._id}/download` };
+        if (kind === 'audit-reports') return { ...document, reportType: r.reportType, startYear: r.startYear, year: r.year, slug: r.slug, pages: r.pages, edition: r.edition, coverageStart: r.coverageStart, coverageEnd: r.coverageEnd };
         if (kind === 'reports') return { ...document, edition: r.edition ?? 'complete', coverageStart: r.coverageStart, coverageEnd: r.coverageEnd, slug: r.slug, year: r.year, summary: r.summary?.[locale] ?? '', pages: r.pages, download: `/api/reports/${r._id}/download` };
         return { ...document, issuer: r.issuer, reference: r.reference, issuedAt: r.issuedAt, validFrom: r.validFrom, expiresAt: r.expiresAt };
       });
@@ -172,15 +173,16 @@ export function publicRouter(provider: UploadProvider, redis?: RedisServices, tt
   });
   const stream: import('express').RequestHandler = async (req, res) => {
     const variant = req.path.startsWith('/public-assets/') ? validate(z.object({ w: z.enum(['480', '960', '1440']).optional() }).strict(), req.query).w : (validate(z.object({}).strict(), req.query), undefined);
-    const documentKind = req.path.startsWith('/reports/') ? 'reports' : req.params.kind ? validate(z.enum(['reports', 'certificates']), req.params.kind) : null;
+    const documentKind = req.path.startsWith('/reports/') ? 'reports' : req.params.kind ? validate(z.enum(['reports', 'certificates', 'audit-reports']), req.params.kind) : null;
     const documentAction = documentKind ? validate(z.enum(['view', 'download']), req.params.action ?? 'download') : null;
     const isDownload = documentKind === 'reports' && documentAction === 'download';
     const value = validate(id, req.params.id);
-    const document = documentKind ? await ((documentKind === 'reports' ? Report : Certificate) as mongoose.Model<any>).findOne({ _id: value, releaseReview: 'approved', ...publicationFilter() }).lean() : null;
+    const document = documentKind ? await ((documentKind === 'reports' ? Report : documentKind === 'audit-reports' ? AuditReport : Certificate) as mongoose.Model<any>).findOne({ _id: value, releaseReview: 'approved', ...publicationFilter() }).lean() : null;
     const assetId = documentKind ? document?.[documentKind === 'reports' ? 'publicPdf' : 'publicFile']?.assetId : value;
     if (!assetId) throw missing();
-    const asset = await Asset.findOne({ _id: assetId, deliveryType: 'authenticated', visibility: 'public', scanStatus: { $in: ['clean', 'type_checked'] }, claimStatus: 'claimed', purpose: { $in: ['content', 'certificate'] } }).lean();
-    if (!asset?.entityId || asset.purpose !== (asset.entityType === 'Certificate' ? 'certificate' : 'content')) throw missing();
+    const asset = await Asset.findOne({ _id: assetId, deliveryType: 'authenticated', visibility: 'public', scanStatus: { $in: ['clean', 'type_checked'] }, claimStatus: 'claimed', purpose: { $in: ['content', 'certificate', 'audit'] } }).lean();
+    if (!asset?.entityId || asset.purpose !== (asset.entityType === 'Certificate' ? 'certificate' : asset.entityType === 'AuditReport' ? 'audit' : 'content')) throw missing();
+    if (asset.entityType === 'AuditReport' && (!['pdf', 'docx'].includes(asset.format) || asset.resourceType !== 'raw')) throw missing();
     let released = false;
     switch (asset.entityType) {
       case 'Project': released = !!await Project.exists({_id:asset.entityId,status:'published',reviewStatus:'approved',$or:[{'cover.assetId':asset._id},{'gallery.asset.assetId':asset._id},{'documents.asset.assetId':asset._id}],...publicationFilter()}); break;
@@ -190,16 +192,17 @@ export function publicRouter(provider: UploadProvider, redis?: RedisServices, tt
       case 'GalleryItem': released = !!await GalleryItem.exists({ _id: asset.entityId, reviewStatus: 'approved', duplicateOf: null, 'asset.assetId': asset._id, ...publicationFilter() }); break;
       case 'VideoInterview': released = !!await VideoInterview.exists({ _id: asset.entityId, reviewStatus: 'approved', videoUrl: canonicalVideoPattern, 'thumbnail.assetId': asset._id, ...publicationFilter() }); break;
       case 'Report': released = !!await Report.exists({ _id: asset.entityId, releaseReview: 'approved', 'publicPdf.assetId': asset._id, $expr: { $ne: [{ $ifNull: ['$restrictedOriginal.assetId', null] }, asset._id] }, ...publicationFilter() }); break;
+      case 'AuditReport': released = !!await AuditReport.exists({ _id: asset.entityId, releaseReview: 'approved', 'publicFile.assetId': asset._id, $expr: { $ne: [{ $ifNull: ['$original.assetId', null] }, asset._id] }, ...publicationFilter() }); break;
       case 'Certificate': released = !!await Certificate.exists({ _id: asset.entityId, releaseReview: 'approved', 'publicFile.assetId': asset._id, $expr: { $ne: [{ $ifNull: ['$original.assetId', null] }, asset._id] }, ...publicationFilter() }); break;
     }
-    if (!released || (documentKind && (asset.entityType !== (documentKind === 'reports' ? 'Report' : 'Certificate') || String(asset.entityId) !== value || (documentKind === 'reports' && asset.format !== 'pdf')))) throw missing();
-    const types: Record<string, string> = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', pdf: 'application/pdf' };
+    if (!released || (documentKind && (asset.entityType !== (documentKind === 'reports' ? 'Report' : documentKind === 'audit-reports' ? 'AuditReport' : 'Certificate') || String(asset.entityId) !== value || (documentKind === 'reports' && asset.format !== 'pdf')))) throw missing();
+    const types: Record<string, string> = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', pdf: 'application/pdf', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' };
     if (!types[asset.format]) throw missing();
     if (variant && (asset.resourceType !== 'image' || asset.format === 'pdf')) throw new ApiError(400, 'INVALID_IMAGE_VARIANT', 'Only released images support thumbnails.');
-    const portrait = asset.format !== 'pdf' ? await publicPortraitReplacement(asset.sha256, variant) : null;
+    const portrait = asset.resourceType === 'image' ? await publicPortraitReplacement(asset.sha256, variant) : null;
     // Validation comes AFTER current asset and entity release checks. Even a matching
     // ETag cannot authorize withdrawn media. Private caches must revalidate every use.
-    if (!documentKind && asset.format !== 'pdf') {
+    if (!documentKind && asset.resourceType === 'image') {
       const etag = `W/"${portrait?.sha256 ?? asset.sha256}-${variant ?? 'original'}-${portrait ? 'portrait-placeholder-v1' : 'webp82-v1'}"`;
       res.setHeader('Cache-Control', 'private, no-cache, must-revalidate');
       res.setHeader('ETag', etag);
@@ -216,7 +219,7 @@ export function publicRouter(provider: UploadProvider, redis?: RedisServices, tt
     const response = await provider.read(asset, variant ? { width: Number(variant) as 480 | 960 | 1440 } : undefined);
     if (!response.ok || !response.body) throw unavailable();
     res.setHeader('Content-Type', variant ? 'image/webp' : types[asset.format]!);
-    res.setHeader('Content-Disposition', `${documentAction === 'view' ? 'inline' : documentAction === 'download' || asset.format === 'pdf' ? 'attachment' : 'inline'}; filename="hrpf-${value}.${variant ? 'webp' : asset.format}"`);
+    res.setHeader('Content-Disposition', `${asset.format === 'docx' ? 'attachment' : documentAction === 'view' ? 'inline' : documentAction === 'download' || asset.format === 'pdf' ? 'attachment' : 'inline'}; filename="hrpf-${value}.${variant ? 'webp' : asset.format}"`);
     if (req.method === 'HEAD') { await response.body.cancel(); res.end(); return; }
     await pipeline(Readable.fromWeb(response.body as import('node:stream/web').ReadableStream), res);
     if (isDownload) await Report.updateOne({ _id: value }, { $inc: { downloadCount: 1 } });

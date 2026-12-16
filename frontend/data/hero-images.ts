@@ -104,4 +104,5 @@ export const aboutHeroImages = {
   "our-team": "teamwork",
   "registration-and-certificates": "documents",
   "progress-reports": "reportDocuments",
+  "audit-reports": "reportDocuments",
 } satisfies Record<string, HeroImageKey>;

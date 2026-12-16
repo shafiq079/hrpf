@@ -10,7 +10,7 @@ import request from 'supertest';
 import express from 'express';
 import { createApp } from '../src/app.js';
 import { parseEnv } from '../src/config/env.js';
-import { MembershipRegistration, Asset, AuditLog, Project, BlogPost, BoardMember, TeamMember, GalleryItem, VideoInterview, Report, Certificate, AuthSession, Complaint, ContactMessage, NewsletterSubscription, Counter, EmailOutbox, FormTicket, MembershipApplication, Setting, User, ensureIndexes, roles, type Role } from '../src/domain/models.js';
+import { MembershipRegistration, Asset, AuditLog, Project, BlogPost, BoardMember, TeamMember, GalleryItem, VideoInterview, Report, AuditReport, Certificate, AuthSession, Complaint, ContactMessage, NewsletterSubscription, Counter, EmailOutbox, FormTicket, MembershipApplication, Setting, User, ensureIndexes, roles, type Role } from '../src/domain/models.js';
 import { createRedisServices } from '../src/infrastructure/redis-services.js';
 import { digest, hashPassword } from '../src/security/crypto.js';
 import { createOutbox, mailSender, startEmbeddedOutbox, startOutboxWorker, type Mail } from '../src/services/outbox.js';
@@ -59,7 +59,7 @@ async function waitFor(check: () => Promise<boolean>) {
 }
 describe('M2 real Mongo replica-set and Redis integration', { timeout: 180000 }, () => {
   before(async () => {
-    mongo = await MongoMemoryReplSet.create({ binary: { version: '8.0.5' }, replSet: { count: 1 }, instanceOpts: [{ args: ['--nounixsocket', '--setParameter', 'diagnosticDataCollectionEnabled=false'] }] });
+    mongo = await MongoMemoryReplSet.create({ binary: { version: process.env.MONGOMS_VERSION ?? '8.0.5' }, replSet: { count: 1 }, instanceOpts: [{ args: ['--nounixsocket', '--setParameter', 'diagnosticDataCollectionEnabled=false'] }] });
     mongoose.set('bufferCommands', false); mongoose.set('sanitizeFilter', false);
     await mongoose.connect(mongo.getUri(), { dbName: `hrpf_test_${randomUUID().replaceAll('-', '')}`, autoIndex: false });
     await ensureIndexes(); await redis.connect(); passwordHash = await hashPassword('Test-password-long');
@@ -1458,6 +1458,75 @@ describe('M2 real Mongo replica-set and Redis integration', { timeout: 180000 },
     assert.equal(download.headers['content-type'],'application/octet-stream');
     assert.match(download.headers['content-disposition']!,/^attachment;/);
     assert.equal(download.headers['cache-control'],'private, no-store');
+  });
+
+  it('audit PDF lifecycle preserves bytes, isolates collections, enforces versions and revokes every public URL', async () => {
+    const editor = await login('editor');
+    const input = { title:{en:'Annual audit 2026'},slug:'audit-2026',year:2026,reportType:'financial',pages:10,coverageEnd:'2026-06-30' };
+    const create = (body: object) => editor.agent.post('/api/admin/audit-reports').set('Origin','http://localhost:3000').set('X-CSRF-Token',editor.csrf).send(body);
+    await request(app).get('/api/admin/audit-reports').expect(401);
+    await editor.agent.post('/api/admin/audit-reports').set('Origin','http://localhost:3000').send(input).expect(403);
+    await create({...input,startYear:2027}).expect(400);
+    await create({...input,coverageStart:'2027-01-01'}).expect(400);
+    await create({...input,edition:'public-edition'}).expect(400);
+    const upload = await editor.agent.post('/api/admin/assets?purpose=audit').set('Origin','http://localhost:3000').set('X-CSRF-Token',editor.csrf).attach('file',pdf,{filename:'audit.pdf',contentType:'application/pdf'}).expect(201);
+    const assetId=upload.body.data.assetId;
+    const asset=await Asset.findById(assetId).orFail();
+    assert.equal(asset.resourceType,'raw'); assert.deepEqual(storedBytes.get(asset.publicId),pdf);
+    await editor.agent.post('/api/admin/reports').set('Origin','http://localhost:3000').set('X-CSRF-Token',editor.csrf).send({title:input.title,slug:'wrong-collection',year:2026,assetId}).expect(400);
+    const created=await create({...input,assetId}).expect(201), id=created.body.data.id;
+    const mutation=(version:number,action='publish')=>editor.agent.post(`/api/admin/publication/audit-report/${id}`).set('Origin','http://localhost:3000').set('X-CSRF-Token',editor.csrf).send({version,action,releaseReviewed:true});
+    await request(app).get(`/api/public-assets/${assetId}`).expect(404);
+    assert.equal((await request(app).get('/api/audit-reports')).body.meta.total,0);
+    await mutation(0).expect(200);
+    const row=(await request(app).get('/api/audit-reports')).body.data[0];
+    assert.equal(row.year,2026); assert.equal(row.reportType,'financial'); assert.ok(!JSON.stringify(row).includes('publicId'));
+    assert.equal((await request(app).get('/api/reports')).body.meta.total,0);
+    assert.equal((await request(app).get('/api/certificates')).body.meta.total,0);
+    const download=await request(app).get(row.download).expect(200);
+    assert.deepEqual(download.body,pdf); assert.match(download.headers['content-disposition']!,/^attachment/);
+    assert.match((await request(app).get(row.view).expect(200)).headers['content-disposition']!,/^inline/);
+    await request(app).head(row.download).expect(200);
+    await request(app).get(`/api/documents/reports/${id}/view`).expect(404);
+    await editor.agent.patch(`/api/admin/audit-reports/${id}`).set('Origin','http://localhost:3000').set('X-CSRF-Token',editor.csrf).send({...input,assetId,version:0}).expect(409);
+    await editor.agent.patch(`/api/admin/audit-reports/${id}`).set('Origin','http://localhost:3000').set('X-CSRF-Token',editor.csrf).send({...input,assetId,version:1}).expect(200);
+    for(const url of [row.file,row.view,row.download]) await request(app).get(url).expect(404);
+    await mutation(2).expect(200); await mutation(3,'withdraw').expect(200);
+    for(const url of [row.file,row.view,row.download]) await request(app).get(url).expect(404);
+    await mutation(4).expect(200);
+    await editor.agent.delete(`/api/admin/audit-reports/${id}`).set('Origin','http://localhost:3000').set('X-CSRF-Token',editor.csrf).send({version:5}).expect(200);
+    assert.equal(await AuditReport.countDocuments(),0); assert.equal(await Asset.countDocuments({entityId:id,visibility:'public'}),0);
+    for(const url of [row.file,row.view,row.download]) await request(app).get(url).expect(404);
+  });
+  it('audit uploads accept only matching PDF/DOCX, keep Word unchanged and sort published years before pagination', async () => {
+    const admin=await login('admin');
+    const upload=(bytes:Buffer,filename:string,contentType:string,purpose='audit')=>admin.agent.post(`/api/admin/assets?purpose=${purpose}`).set('Origin','http://localhost:3000').set('X-CSRF-Token',admin.csrf).attach('file',bytes,{filename,contentType});
+    await upload(png,'photo.png','image/png').expect(400);
+    await upload(pdf,'spoof.docx','application/vnd.openxmlformats-officedocument.wordprocessingml.document').expect(400);
+    const word=Buffer.from('UEsDBBQAAAAIAJKhSl2sbhJangAAANwAAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbF2PsQ7CMBBDf6XKitqrGBhQ24UdGPiBU3JtI5pLlBwF/p4EpA6Mlu1nubu9A6Xq5RZOvZpFwhEg6ZkcpsYH4uyMPjqULOMEAfUdJ4J92x5AexZiqaUw1NBdVorRGqquGOWMjnoFTx8NGK8fLiebTFPV6Vcry73CEBarUaxnWNn8bdZ+HK2mrV9oIXpNKVme3NJsjkPLu4KHoYPvqeEDUEsDBBQAAAAIAJKhSl16/6ZFgwAAAK8AAAARAAAAd29yZC9kb2N1bWVudC54bWxFzs0NwyAMBeBVUAaoox56QJQlOgEFE5DCj4wjku0T0kMv35Nl68mqS1fsljCz2NOam+zvKTBXCdBswGTao1TM184XSoavkRbohVylYrG1mJe0wnOeX5BMzJNWXX6LO0bWAQ1Yf47MATlaYZE4+mgNo/Bx541QwTgZ0m29/dXA/0V9AlBLAQIUAxQAAAAIAJKhSl2sbhJangAAANwAAAATAAAAAAAAAAAAAACAAQAAAABbQ29udGVudF9UeXBlc10ueG1sUEsBAhQDFAAAAAgAkqFKXXr/pkWDAAAArwAAABEAAAAAAAAAAAAAAIABzwAAAHdvcmQvZG9jdW1lbnQueG1sUEsFBgAAAAACAAIAgAAAAIEBAAAAAA==','base64');
+    await upload(word,'word.docx','application/vnd.openxmlformats-officedocument.wordprocessingml.document','content').expect(400);
+    const file=await upload(word,'evaluation.docx','application/vnd.openxmlformats-officedocument.wordprocessingml.document').expect(201);
+    const asset=await Asset.findById(file.body.data.assetId).orFail();
+    assert.equal(asset.resourceType,'raw'); assert.deepEqual(storedBytes.get(asset.publicId),word);
+    const created=await admin.agent.post('/api/admin/audit-reports').set('Origin','http://localhost:3000').set('X-CSRF-Token',admin.csrf).send({title:{en:'PCP evaluation'},slug:'pcp-2021-2023',year:2023,startYear:2021,reportType:'pcp-evaluation',assetId:asset.id}).expect(201);
+    await admin.agent.post(`/api/admin/publication/audit-report/${created.body.data.id}`).set('Origin','http://localhost:3000').set('X-CSRF-Token',admin.csrf).send({version:0,action:'publish',releaseReviewed:true}).expect(200);
+    const row=(await request(app).get('/api/audit-reports')).body.data[0];
+    assert.equal(row.startYear,2021); assert.equal(row.year,2023); assert.equal(row.reportType,'pcp-evaluation');
+    for(const url of [row.view,row.download,row.file]) {
+      const response=await request(app).get(url).buffer(true).parse((res,done)=>{ const chunks:Buffer[]=[];res.on('data',c=>chunks.push(c));res.on('end',()=>done(null,Buffer.concat(chunks))); }).expect(200);
+      assert.match(response.headers['content-disposition']!,/^attachment/);
+      assert.match(response.headers['content-type']!,/application\/vnd.openxmlformats-officedocument.wordprocessingml.document/);
+      assert.deepEqual(response.body,word);
+    }
+    for(const year of [2021,2026,2024]) {
+      const doc=await AuditReport.create({title:{en:`Audit ${year}`},slug:`audit-${year}`,year,reportType:'financial',releaseReview:'approved',publishedAt:new Date()});
+      const a=await Asset.create({publicId:`audit-${year}`,resourceType:'raw',deliveryType:'authenticated',format:'pdf',bytes:pdf.length,sha256:digest(pdf),version:1,purpose:'audit',visibility:'public',scanStatus:'type_checked',claimStatus:'claimed',entityType:'AuditReport',entityId:doc._id});
+      doc.publicFile={assetId:a._id,publicId:a.publicId,resourceType:'raw',deliveryType:'authenticated',format:'pdf',bytes:pdf.length,sha256:a.sha256,version:1};await doc.save();
+    }
+    const first=await request(app).get('/api/audit-reports?limit=2').expect(200),second=await request(app).get('/api/audit-reports?limit=2&page=2').expect(200);
+    assert.deepEqual(first.body.data.map((d:any)=>d.year),[2026,2024]); assert.deepEqual(second.body.data.map((d:any)=>d.year),[2023,2021]);
+    assert.equal(first.body.meta.total,4); assert.equal(first.body.meta.pages,2);
+    const caseManager=await login('case_manager'); await caseManager.agent.get('/api/admin/audit-reports').expect(403);
   });
 
 });

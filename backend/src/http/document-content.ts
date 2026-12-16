@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import { z } from "zod";
 import {
   Report,
+  AuditReport,
   Certificate,
   User,
   Counter,
@@ -68,9 +69,21 @@ export const certificateInput = z
     expiresAt: date,
   })
   .strict();
+export const auditReportInput = reportInput.extend({
+  reportType: z.enum(["financial", "pcp-evaluation"]).default("financial"),
+  startYear: z.number().int().min(1900).max(2200).optional(),
+});
 export function documentContentRouter(auth: ReturnType<typeof createAuth>) {
   const router = Router();
   const specs = {
+    "audit-reports": {
+      model: AuditReport,
+      input: auditReportInput,
+      entity: "AuditReport" as const,
+      permission: "content" as const,
+      field: "publicFile",
+      dates: ["coverageStart", "coverageEnd"],
+    },
     reports: {
       model: Report,
       input: reportInput,
@@ -108,12 +121,13 @@ export function documentContentRouter(auth: ReturnType<typeof createAuth>) {
       ...Object.fromEntries(
         spec.dates.map((key) => [key, row[key]?.toISOString().slice(0, 10)]),
       ),
-      ...(kind === "reports"
+      ...(kind !== "certificates"
         ? {
             slug: row.slug,
             year: row.year,
             pages: row.pages,
             edition: row.edition ?? "complete",
+            ...(kind === "audit-reports" ? { startYear: row.startYear, reportType: row.reportType } : {}),
           }
         : { issuer: row.issuer, reference: row.reference ?? "" }),
     });
@@ -126,7 +140,7 @@ export function documentContentRouter(auth: ReturnType<typeof createAuth>) {
       );
       const rows = await model
         .find()
-        .sort({ sortOrder: 1, _id: 1 })
+        .sort(kind === "audit-reports" ? { year: -1, sortOrder: 1, _id: 1 } : { sortOrder: 1, _id: 1 })
         .skip((page - 1) * 20)
         .limit(20)
         .lean();
@@ -175,9 +189,11 @@ export function documentContentRouter(auth: ReturnType<typeof createAuth>) {
               const { version, assetId, ...fields } = input;
               if (method !== "delete") {
                 const start =
-                  kind === "reports" ? fields.coverageStart : fields.validFrom;
+                  kind !== "certificates" ? fields.coverageStart : fields.validFrom;
                 const end =
-                  kind === "reports" ? fields.coverageEnd : fields.expiresAt;
+                  kind !== "certificates" ? fields.coverageEnd : fields.expiresAt;
+                if (kind === "audit-reports" && fields.startYear && fields.startYear > fields.year)
+                  throw new ApiError(400, "VALIDATION_ERROR", "The starting year must be on or before the ending year.");
                 if (start && end && start > end)
                   throw new ApiError(
                     400,
@@ -185,7 +201,7 @@ export function documentContentRouter(auth: ReturnType<typeof createAuth>) {
                     "The end date must be on or after the start date.",
                   );
                 if (
-                  kind === "reports" &&
+                  kind !== "certificates" &&
                   fields.edition === "public-edition" &&
                   !fields.releaseNote.en
                 )
@@ -220,7 +236,8 @@ export function documentContentRouter(auth: ReturnType<typeof createAuth>) {
               } else {
                 row.set(fields);
                 for (const key of spec.dates) row.set(key, fields[key]);
-                if (kind === "reports") row.pages = fields.pages;
+                if (kind !== "certificates") row.pages = fields.pages;
+                if (kind === "audit-reports") row.startYear = fields.startYear;
                 row.releaseReview = "pending";
                 row.publishedAt = undefined;
                 await bindDocumentFile(

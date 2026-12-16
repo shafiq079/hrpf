@@ -1,6 +1,6 @@
 import "server-only";
 
-export type CollectionKind = "blogs" | "projects" | "gallery" | "interviews" | "reports" | "certificates" | "board" | "team";
+export type CollectionKind = "blogs" | "projects" | "gallery" | "interviews" | "reports" | "certificates" | "audit-reports" | "board" | "team";
 export type PublicCollection<T> = { status: "ok" | "unavailable"; data: T[]; page: number; pages: number };
 export function collectionPage(value: string | string[] | undefined): number {
   const page = typeof value === "string" && /^\d+$/.test(value) ? Number(value) : 1;
@@ -27,6 +27,7 @@ export async function readPublicCollection<T>(kind: CollectionKind, page = 1, ca
 }
 export type PublicDocument = { id: string; title: string; summary: string; releaseNote?: string; file: string; view: string; download: string; format: string; bytes?: number };
 export type PublicReport = PublicDocument & { year?: number; slug: string; pages?: number; edition?: "complete" | "public-edition"; coverageStart?: string; coverageEnd?: string };
+export type PublicAuditReport = PublicReport & { year: number; startYear?: number; reportType: "financial" | "pcp-evaluation" };
 export type PublicCertificate = PublicDocument & { issuer?: string; reference?: string; issuedAt?: string; validFrom?: string; expiresAt?: string };
 export type PublicGalleryImage = { id: string; title: string; file: string; alt: string; caption: string; category: "media-coverage" | "in-action"; treatment?: "ORIGINAL" | "AI_RESTORATION"; mediaType?: "newspaper" | "photo" | "graphic"; sourceName?: string; sourceUrl?: string; eventDate?: string; width?: number; height?: number };
 export type PublicInterview = { category?: "tv-interviews" | "media-coverage"; id: string; title: string; description: string; provider: "youtube" | "vimeo"; watchUrl: string; embedUrl: string; thumbnail: string | null; thumbnailAlt: string; sourceName?: string; eventDate?: string };
