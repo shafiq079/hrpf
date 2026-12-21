@@ -40,14 +40,14 @@ export default function Breadcrumbs({
   return (
     <nav aria-label="Breadcrumb" className={className}>
       <ol
-        className={`flex flex-wrap items-center gap-1.5 text-xs ${
+        className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-xs ${
           isLight ? "text-white/70" : "text-muted"
         }`}
       >
         {base.map((crumb, index) => {
           const isLast = index === base.length - 1;
           return (
-            <li key={`${crumb.label}-${index}`} className="flex items-center gap-1.5">
+            <li key={`${crumb.label}-${index}`} className="flex min-w-0 max-w-full items-center gap-2 wrap-anywhere">
               {crumb.href && !isLast ? (
                 <Link
                   href={crumb.href}
@@ -67,7 +67,7 @@ export default function Breadcrumbs({
               )}
               {!isLast && (
                 <ChevronRight
-                  className="h-3.5 w-3.5 opacity-60"
+                  className="h-3.5 w-3.5 shrink-0 opacity-60 rtl:rotate-180"
                   aria-hidden="true"
                 />
               )}

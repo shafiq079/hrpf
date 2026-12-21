@@ -19,7 +19,7 @@ export default function ContactPage() {
     <section className="bg-off-white py-12 sm:py-16 lg:py-20">
       <Container>
         <div className="grid items-start gap-8 lg:grid-cols-[1.3fr_1fr] lg:gap-12">
-          <div className="min-w-0 rounded-lg border border-border bg-white p-6 sm:p-8">
+          <div className="hrpf-form-panel">
             <h2 className="text-2xl sm:text-3xl">Send a message</h2>
             <p className="mt-3 mb-7 text-sm leading-relaxed text-muted">Use this form for general enquiries. For a rights concern with supporting documents, use <Link href="/file-a-complaint" className="font-semibold text-teal-dark underline">File a Complaint</Link>.</p>
             <ContactForm />

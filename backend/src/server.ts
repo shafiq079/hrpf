@@ -4,6 +4,7 @@ import { createApp } from './app.js';
 import { ConfigurationError, parseEnv } from './config/env.js';
 import { createRedisServices } from './infrastructure/redis-services.js';
 import { createDependencies } from './infrastructure/dependencies.js';
+import { prepareStagingAccounts } from './infrastructure/staging-accounts.js';
 import { createBusiness } from './http/business.js';
 import { assertMailConfiguration, mailSender, startEmbeddedOutbox } from './services/outbox.js';
 
@@ -13,6 +14,12 @@ async function main() {
   const env = parseEnv(process.env);
   if (env.EMAIL_DELIVERY_MODE === 'embedded') {
     try { assertMailConfiguration(env); } catch { throw new ConfigurationError('Embedded email requires MAIL_FROM and configuration for EMAIL_PROVIDER.'); }
+  }
+  if (process.env.STAGING_CREATE_TEST_ACCOUNTS === 'true') {
+    const result = await prepareStagingAccounts(env, process.env);
+    console.log(result === 'created'
+      ? 'Staging test accounts created. Remove STAGING_CREATE_TEST_ACCOUNTS and SEED_ADMIN_PASSWORD from private configuration.'
+      : 'Staging account setup skipped: existing accounts are preserved.');
   }
   const dependencies = createDependencies(env);
   const redis = createRedisServices(dependencies.redis, env.CLOUDINARY_NAMESPACE);

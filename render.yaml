@@ -1,6 +1,6 @@
 # Free API + free Redis. MongoDB Atlas, Cloudinary, Turnstile and email credentials
 # are supplied privately. There is no scanner or separate worker service.
-# Deploy from development for testing; choose main after the reviewed changes merge.
+# This Blueprint is for the live service. Use a separate service for hosted staging.
 services:
   - type: web
     name: hrpf-api

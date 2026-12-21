@@ -167,18 +167,18 @@ export default function GalleryConsole() {
       </Container>
     );
   return (
-    <Container className="py-10 sm:py-14">
+    <Container className="py-5 sm:py-12">
       {allowed && <AdminNavigation />}
       {user && (
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
-          <p className="text-sm text-muted">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-border pb-2">
+          <p className="min-w-0 text-sm wrap-anywhere text-muted">
             {user.name} · {user.email}
           </p>
           <button
             type="button"
             disabled={busy}
             onClick={() => void logout()}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-navy"
+            className="hrpf-admin-row-action text-navy"
           >
             <LogOut size={16} aria-hidden="true" />
             Sign out
@@ -245,7 +245,7 @@ export default function GalleryConsole() {
           <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
             <div>
               <p className="eyebrow">Content management</p>
-              <h1 className="mt-2 text-3xl">Gallery</h1>
+              <h1 className="mt-2 text-3xl sm:text-4xl">Gallery</h1>
               <p className="mt-3 text-sm text-muted">
                 Manage newspaper cuttings, HRPF photographs and YouTube videos for both website pages.
               </p>
@@ -263,12 +263,12 @@ export default function GalleryConsole() {
               Add media
             </button>
           </div>
-          <nav aria-label="Media management" className="mb-6 flex gap-3">{(["gallery", "interviews"] as MediaKind[]).map(value => <button type="button" key={value} disabled={busy} aria-pressed={kind === value} onClick={() => { setKind(value); setPage(1); setRows([]);   }} className={`border border-border px-5 py-3 text-sm font-semibold ${kind === value ? "bg-navy text-white" : "bg-white text-navy"}`}>{value === "gallery" ? "Images and cuttings" : "Videos"}</button>)}</nav>
+          <nav aria-label="Media management" className="mb-6 flex flex-wrap gap-2">{(["gallery", "interviews"] as MediaKind[]).map(value => <button type="button" key={value} disabled={busy} aria-pressed={kind === value} onClick={() => { setKind(value); setPage(1); setRows([]);   }} className={`min-h-11 border border-border px-3 py-2 text-sm font-semibold ${kind === value ? "bg-navy text-white" : "bg-white text-navy"}`}>{value === "gallery" ? "Images and cuttings" : "Videos"}</button>)}</nav>
           <div className="space-y-4">
             {rows.map((row) => (
               <article
                 key={row.id}
-                className="flex flex-col gap-5 border border-border bg-white p-5 sm:flex-row sm:items-center sm:justify-between"
+                className="hrpf-admin-record"
               >
                 <div className="min-w-0">
                   <span
@@ -276,19 +276,19 @@ export default function GalleryConsole() {
                   >
                     {row.status === "published" ? "Published" : "Draft"}
                   </span>
-                  <h2 className="mt-3 break-words text-xl">
+                  <h2 className="mt-3 wrap-anywhere text-xl">
                     {row.title.en}
                   </h2>
                   <p className="mt-2 text-sm text-muted">
                     {kind === "gallery" ? row.category === "in-action" ? "HRPF photographs" : "Press coverage" : row.category === "media-coverage" ? "Media Coverage" : "TV Interviews"}{row.sourceName ? ` · ${row.sourceName}` : ""} · Order {row.sortOrder}
                   </p>
                 </div>
-                <div className="flex shrink-0 flex-wrap gap-x-5 gap-y-3">
+                <div className="hrpf-admin-record-actions">
                   <button
                     type="button"
                     disabled={busy}
                     onClick={() => void edit(row.id)}
-                    className="inline-flex items-center gap-2 text-sm font-semibold text-teal-dark"
+                    className="hrpf-admin-row-action text-teal-dark"
                   >
                     <Pencil size={16} />
                     Edit
@@ -299,7 +299,7 @@ export default function GalleryConsole() {
                         href={kind === "gallery" ? `/gallery/media-coverage?category=${row.category}` : row.category === "media-coverage" ? "/gallery/media-coverage?category=videos" : "/gallery/tv-interviews"}
                         target="_blank"
                         rel="noopener"
-                        className="inline-flex items-center gap-2 text-sm font-semibold text-navy"
+                        className="hrpf-admin-row-action text-navy"
                       >
                         View
                         <ExternalLink size={15} />
@@ -308,7 +308,7 @@ export default function GalleryConsole() {
                         type="button"
                         disabled={busy}
                         onClick={() => void act(row, "withdraw")}
-                        className="text-sm font-semibold text-navy"
+                        className="hrpf-admin-row-action text-navy"
                       >
                         Hide
                       </button>
@@ -318,7 +318,7 @@ export default function GalleryConsole() {
                     type="button"
                     disabled={busy}
                     onClick={() => void act(row, "delete")}
-                    className="text-sm font-semibold text-red-dark"
+                    className="hrpf-admin-row-action text-red-dark"
                   >
                     Delete
                   </button>
@@ -348,7 +348,7 @@ export default function GalleryConsole() {
             <button
               type="button"
               disabled={page === 1 || busy}
-              className="border border-border px-4 py-2 text-sm disabled:opacity-40"
+              className="min-h-11 border border-border px-4 py-2 text-sm disabled:opacity-40"
               onClick={() => {
                 setBusy(true);
                 setPage((value) => value - 1);
@@ -360,7 +360,7 @@ export default function GalleryConsole() {
             <button
               type="button"
               disabled={rows.length < 20 || busy || page >= 1000}
-              className="border border-border px-4 py-2 text-sm disabled:opacity-40"
+              className="min-h-11 border border-border px-4 py-2 text-sm disabled:opacity-40"
               onClick={() => {
                 setBusy(true);
                 setPage((value) => value + 1);

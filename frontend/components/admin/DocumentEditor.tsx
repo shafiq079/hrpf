@@ -265,7 +265,7 @@ export default function DocumentEditor({
           type="button"
           disabled={busy || uploading}
           onClick={onCancel}
-          className="border border-border px-4 py-2 text-sm"
+          className="hrpf-admin-row-action border border-border text-navy"
         >
           Back to documents
         </button>
@@ -278,10 +278,10 @@ export default function DocumentEditor({
           {error}
         </p>
       )}
-      <form ref={form} onSubmit={submit} className="space-y-7">
+      <form ref={form} onSubmit={submit} className="hrpf-admin-editor mx-auto max-w-5xl space-y-7">
         <fieldset
           disabled={busy || uploading}
-          className="grid gap-5 rounded-xl border border-border bg-white p-6 sm:grid-cols-2"
+          className="grid gap-5 hrpf-admin-panel sm:grid-cols-2"
         >
           <legend className="px-2 text-lg font-semibold">
             Document details
@@ -464,7 +464,7 @@ export default function DocumentEditor({
         </fieldset>
         <fieldset
           disabled={busy || uploading}
-          className="rounded-xl border border-border bg-white p-6"
+          className="hrpf-admin-panel"
         >
           <legend className="px-2 text-lg font-semibold">
             Reviewed public copy
@@ -520,8 +520,8 @@ export default function DocumentEditor({
             </div>
           )}
         </fieldset>
-        <details className="rounded-xl border border-border bg-white p-6">
-          <summary className="cursor-pointer text-sm font-semibold">
+        <details className="hrpf-admin-panel">
+          <summary className="min-h-11 content-center text-sm font-semibold text-teal-dark">
             Manual Urdu content (optional)
           </summary>
           <ManualUrduNote />
@@ -545,7 +545,7 @@ export default function DocumentEditor({
             ))}
           </fieldset>
         </details>
-        <div className="rounded-xl border border-border bg-white p-6">
+        <div className="hrpf-admin-panel">
           <label className="flex items-start gap-3 text-sm leading-relaxed">
             <input
               type="checkbox"

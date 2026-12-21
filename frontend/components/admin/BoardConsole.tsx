@@ -168,18 +168,18 @@ export default function BoardConsole({ kind = "board" }: { kind?: "board" | "tea
       </Container>
     );
   return (
-    <Container className="py-10 sm:py-14">
+    <Container className="py-5 sm:py-12">
       {allowed && <AdminNavigation />}
       {user && (
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
-          <p className="text-sm text-muted">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-border pb-2">
+          <p className="min-w-0 text-sm wrap-anywhere text-muted">
             {user.name} · {user.email}
           </p>
           <button
             type="button"
             disabled={busy}
             onClick={() => void logout()}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-navy"
+            className="hrpf-admin-row-action text-navy"
           >
             <LogOut size={16} aria-hidden="true" />
             Sign out
@@ -246,7 +246,7 @@ export default function BoardConsole({ kind = "board" }: { kind?: "board" | "tea
           <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
             <div>
               <p className="eyebrow">Content management</p>
-              <h1 className="mt-2 text-3xl">{team ? "Operational Team" : "Board of Directors"}</h1>
+              <h1 className="mt-2 text-3xl sm:text-4xl">{team ? "Operational Team" : "Board of Directors"}</h1>
               <p className="mt-3 text-sm text-muted">
                 {team ? "Manage operational team members, photographs, responsibilities and reporting lines." : "Manage Board of Directors profiles, photographs and full biographies."}
               </p>
@@ -268,7 +268,7 @@ export default function BoardConsole({ kind = "board" }: { kind?: "board" | "tea
             {rows.map((row) => (
               <article
                 key={row.id}
-                className="flex flex-col gap-5 border border-border bg-white p-5 sm:flex-row sm:items-center sm:justify-between"
+                className="hrpf-admin-record"
               >
                 <div className="min-w-0">
                   <span
@@ -276,15 +276,15 @@ export default function BoardConsole({ kind = "board" }: { kind?: "board" | "tea
                   >
                     {row.status === "published" ? "Published" : "Draft"}
                   </span>
-                  <h2 className="mt-3 break-words text-xl">{row.name}</h2>
+                  <h2 className="mt-3 wrap-anywhere text-xl">{row.name}</h2>
                   <p className="mt-2 text-sm text-muted">{row.designation}</p>
                 </div>
-                <div className="flex shrink-0 flex-wrap gap-x-5 gap-y-3">
+                <div className="hrpf-admin-record-actions">
                   <button
                     type="button"
                     disabled={busy}
                     onClick={() => void edit(row.id)}
-                    className="inline-flex items-center gap-2 text-sm font-semibold text-teal-dark"
+                    className="hrpf-admin-row-action text-teal-dark"
                   >
                     <Pencil size={16} />
                     Edit
@@ -295,7 +295,7 @@ export default function BoardConsole({ kind = "board" }: { kind?: "board" | "tea
                         href={team ? "/about/our-team" : "/about/people/" + row.slug}
                         target="_blank"
                         rel="noopener"
-                        className="inline-flex items-center gap-2 text-sm font-semibold text-navy"
+                        className="hrpf-admin-row-action text-navy"
                       >
                         View
                         <ExternalLink size={15} />
@@ -304,7 +304,7 @@ export default function BoardConsole({ kind = "board" }: { kind?: "board" | "tea
                         type="button"
                         disabled={busy}
                         onClick={() => void act(row, "withdraw")}
-                        className="text-sm font-semibold text-navy"
+                        className="hrpf-admin-row-action text-navy"
                       >
                         Withdraw
                       </button>
@@ -314,7 +314,7 @@ export default function BoardConsole({ kind = "board" }: { kind?: "board" | "tea
                     type="button"
                     disabled={busy}
                     onClick={() => void act(row, "delete")}
-                    className="text-sm font-semibold text-red-dark"
+                    className="hrpf-admin-row-action text-red-dark"
                   >
                     Delete
                   </button>
@@ -344,7 +344,7 @@ export default function BoardConsole({ kind = "board" }: { kind?: "board" | "tea
             <button
               type="button"
               disabled={page === 1 || busy}
-              className="border border-border px-4 py-2 text-sm disabled:opacity-40"
+              className="min-h-11 border border-border px-4 py-2 text-sm disabled:opacity-40"
               onClick={() => {
                 setBusy(true);
                 setPage((value) => value - 1);
@@ -356,7 +356,7 @@ export default function BoardConsole({ kind = "board" }: { kind?: "board" | "tea
             <button
               type="button"
               disabled={rows.length < 20 || busy || page >= 1000}
-              className="border border-border px-4 py-2 text-sm disabled:opacity-40"
+              className="min-h-11 border border-border px-4 py-2 text-sm disabled:opacity-40"
               onClick={() => {
                 setBusy(true);
                 setPage((value) => value + 1);

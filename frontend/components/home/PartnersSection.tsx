@@ -14,7 +14,7 @@ export default function PartnersSection() {
             <li key={principle}>
               <span
                 title={principle}
-                className="font-serif text-xl font-semibold text-muted/70 grayscale transition-colors duration-200 hover:text-navy sm:text-2xl"
+                className="font-serif text-xl font-semibold text-muted sm:text-2xl"
               >
                 {principle}
               </span>

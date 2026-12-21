@@ -28,7 +28,7 @@ const schema = z.object({
   TRUST_PROXY_CIDRS: z.array(z.string().refine(value => { const [address, bits] = value.split('/'); const kind = isIP(address ?? ''); return !!kind && (bits === undefined || (/^\d+$/.test(bits) && Number(bits) <= (kind === 4 ? 32 : 128))); })).default([]),
   CLOUDINARY_CLOUD_NAME: z.string().regex(/^[a-z0-9_-]+$/).optional(),
   CLOUDINARY_API_KEY: z.string().optional(), CLOUDINARY_API_SECRET: z.string().optional(),
-  CLOUDINARY_NAMESPACE: z.enum(['hrpf/dev', 'hrpf/prod']).default('hrpf/dev'),
+  CLOUDINARY_NAMESPACE: z.enum(['hrpf/dev', 'hrpf/staging', 'hrpf/prod']).default('hrpf/dev'),
   TURNSTILE_SECRET_KEY: z.string().optional(),
   TURNSTILE_HOSTNAMES: z.array(z.string().regex(/^[a-zA-Z0-9.-]+$/)).default([]),
   PUBLIC_CACHE_TTL_SECONDS: z.coerce.number().int().min(1).max(3600).default(300),
@@ -79,7 +79,17 @@ export function parseEnv(input: NodeJS.ProcessEnv) {
   if (env.NODE_ENV === 'production' && [...origins].some(value => !value.startsWith('https://'))) {
     throw new ConfigurationError('Production frontend origins must use HTTPS.');
   }
-  if (env.NODE_ENV === 'production' && env.CLOUDINARY_NAMESPACE !== 'hrpf/prod') {
+  const staging = env.CLOUDINARY_NAMESPACE === 'hrpf/staging';
+  if (staging && env.NODE_ENV !== 'production') {
+    throw new ConfigurationError('Hosted staging requires NODE_ENV=production for HTTPS and secure session cookies.');
+  }
+  if (env.NODE_ENV === 'production' && staging !== (env.MONGODB_DB_NAME === 'hrpf_staging')) {
+    throw new ConfigurationError('Hosted staging requires MONGODB_DB_NAME=hrpf_staging and CLOUDINARY_NAMESPACE=hrpf/staging together.');
+  }
+  if (staging && [...origins].some(value => ['hrpf.org', 'www.hrpf.org'].includes(new URL(value).hostname))) {
+    throw new ConfigurationError('Hosted staging requires separate frontend origins.');
+  }
+  if (env.NODE_ENV === 'production' && !staging && env.CLOUDINARY_NAMESPACE !== 'hrpf/prod') {
     throw new ConfigurationError('Production requires CLOUDINARY_NAMESPACE=hrpf/prod.');
   }
   return { ...env, allowedOrigins: [...origins] };

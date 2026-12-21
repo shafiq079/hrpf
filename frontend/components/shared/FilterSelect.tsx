@@ -21,15 +21,15 @@ export default function FilterSelect({
   id,
 }: FilterSelectProps) {
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-xs font-medium text-muted">
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <label htmlFor={id} className="text-sm font-semibold text-navy">
         <TranslationText>{label}</TranslationText>
       </label>
       <select
         id={id}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="rounded-md border border-border bg-white px-3 py-2 text-sm text-text focus-visible:border-teal focus-visible:outline-none"
+        className="min-h-11 w-full min-w-0 border border-control-border bg-white px-3 py-2 text-base text-text focus-visible:border-teal-dark"
       >
         <option value="">{allLabel}</option>
         {options.map((option) => (

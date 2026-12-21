@@ -94,8 +94,8 @@ export default function TeamEditor({ initial, onCancel, onSaved }: { initial: Te
       <p className="mt-3 text-sm leading-relaxed text-muted">All member details and the photograph are required. Save a draft, or publish to show this member on Our Team. Changes to a published member create a draft until published again.</p>
       {error && <p role="alert" className="mt-5 border-s-4 border-red bg-red/5 p-4 text-sm">{error}</p>}
       {preview && <div data-public-preview className="mt-8 max-w-sm"><p className="mb-4 text-sm font-semibold text-muted">Private card preview</p><TeamMemberCard member={{ ...record, id: record.id ?? "preview", photo }} /></div>}
-      <form onSubmit={event => void save(event)} className="mt-8">
-        <fieldset disabled={busy} className="rounded-lg border border-border bg-white p-5 disabled:opacity-60 sm:p-8">
+      <form onSubmit={event => void save(event)} className="hrpf-admin-editor mx-auto mt-8 max-w-5xl">
+        <fieldset disabled={busy} className="hrpf-admin-panel disabled:opacity-60">
           <legend className="sr-only">Operational team member details</legend>
           <div className="grid gap-8 lg:grid-cols-[220px_1fr]">
             <div>

@@ -13,16 +13,16 @@ export default function PolicyView({ policy }: { policy: WebsitePolicy }) {
       <Container>
         <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12">
           <aside className="mb-9 lg:mb-0">
-            <nav aria-label="On this page" className="lg:sticky lg:top-24">
+            <nav aria-label="On this page" className="border border-border bg-white p-4 lg:sticky lg:top-24">
               <p className="eyebrow text-teal-dark">On this page</p>
-              <ul className="mt-4 border-l border-border">
+              <ul className="mt-3 divide-y divide-border">
                 {policy.sections.map(section => <li key={section.id}>
-                  <Link href={`#${section.id}`} className="-ml-px flex min-h-11 items-center border-l-2 border-transparent py-2 pl-4 text-sm text-muted hover:border-teal hover:text-teal-dark focus-visible:outline-2 focus-visible:outline-offset-2">{section.title}</Link>
+                  <Link href={`#${section.id}`} className="flex min-h-11 items-center py-2 text-sm font-medium text-teal-dark underline-offset-4 hover:underline">{section.title}</Link>
                 </li>)}
               </ul>
             </nav>
           </aside>
-          <div className="min-w-0 max-w-3xl">
+          <div className="min-w-0 max-w-[72ch]">
             <p className="text-sm text-muted">Last updated: <time dateTime={updatedAt}>{updatedLabel}</time></p>
             <Prose className="mt-6">
               <p>{policy.introduction}</p>

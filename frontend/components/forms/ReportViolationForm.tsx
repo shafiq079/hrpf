@@ -232,17 +232,17 @@ export default function ReportViolationForm() {
   return (
     <form onSubmit={step === 2 ? send : next}>
       <ol
-        className="mb-8 grid gap-2 sm:grid-cols-3"
+        className="mb-7 grid gap-2 @min-[36rem]:grid-cols-3"
         aria-label="Complaint form progress"
       >
         {steps.map((title, index) => (
           <li
             key={title}
             aria-current={index === step ? "step" : undefined}
-            className={`flex items-center gap-2 rounded-md border px-3 py-3 text-sm ${step === index ? "border-teal bg-teal/10 font-semibold text-teal-dark" : "border-border text-muted"}`}
+            className={`flex min-w-0 items-center gap-2 border border-s-2 px-3 py-2.5 text-sm ${step === index ? "border-border border-s-teal-dark bg-soft-gray font-semibold text-navy" : "border-border text-muted"}`}
           >
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-navy text-xs text-white">
-              {index < step ? <CheckCircle2 className="h-4 w-4" /> : index + 1}
+              {index < step ? <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> : index + 1}
             </span>
             <TranslationText>{title}</TranslationText>
           </li>

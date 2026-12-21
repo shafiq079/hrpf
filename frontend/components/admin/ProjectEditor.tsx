@@ -63,7 +63,7 @@ export const newProject = (): EditorRecord => ({
 const inputClass =
   "mt-2 w-full border border-border bg-white px-3 py-2.5 text-base font-normal text-text disabled:bg-soft-gray";
 const buttonClass =
-  "inline-flex items-center justify-center gap-2 border border-border bg-white px-4 py-2.5 text-sm font-semibold text-navy hover:border-teal disabled:opacity-50";
+  "inline-flex min-h-11 items-center justify-center gap-2 border border-border bg-white px-4 py-2.5 text-sm font-semibold text-navy hover:border-teal-dark disabled:opacity-50";
 function Section({
   title,
   description,
@@ -74,7 +74,7 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <section className="border border-border bg-white p-5 sm:p-8">
+    <section className="hrpf-admin-panel">
       <h2 className="text-2xl">{title}</h2>
       {description && (
         <p className="mt-2 text-sm leading-relaxed text-muted">{description}</p>
@@ -399,7 +399,7 @@ export default function ProjectEditor({
           ).submitter?.getAttribute("value");
           void save(action === "publish");
         }}
-        className="space-y-6"
+        className="hrpf-admin-editor mx-auto max-w-5xl space-y-6"
       >
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -1293,7 +1293,7 @@ export default function ProjectEditor({
             </p>
           </div>
         </fieldset>
-        <div className="sticky bottom-0 z-20 flex flex-wrap items-center justify-between gap-3 border border-border bg-white/95 p-4 backdrop-blur">
+        <div className="hrpf-admin-editor-actions flex flex-wrap items-center justify-between gap-3 border border-t-2 border-border border-t-navy bg-white p-3 sm:p-4">
           <button
             type="button"
             className={buttonClass}
@@ -1323,7 +1323,7 @@ export default function ProjectEditor({
               type="submit"
               value="publish"
               disabled={busy || uploading || !reviewed}
-              className="bg-navy px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-dark disabled:opacity-50"
+              className="min-h-11 bg-navy px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-dark disabled:opacity-50"
             >
               Save & publish
             </button>
@@ -1332,16 +1332,17 @@ export default function ProjectEditor({
       </form>
       <dialog
         data-public-preview
+        aria-label="Project page preview"
         ref={dialog}
         onCancel={() => setPreview(false)}
         onClose={() => setPreview(false)}
-        className="fixed inset-0 m-auto h-[95dvh] max-h-[95dvh] w-[min(1400px,96vw)] max-w-none overflow-auto bg-off-white p-0 backdrop:bg-navy/70"
+        className="hrpf-admin-preview"
       >
-        <div className="sticky top-0 z-30 flex items-center justify-between bg-white px-5 py-3 shadow-sm">
+        <div className="hrpf-admin-preview-heading">
           <span className="text-sm font-semibold">Project page preview</span>
           <button
             type="button"
-            className={buttonClass}
+            className={`${buttonClass} min-w-11 focus-visible:outline-white`}
             onClick={() => setPreview(false)}
             aria-label="Close preview"
           >

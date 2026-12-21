@@ -34,10 +34,11 @@ export function createApp(env: Environment, readiness: Readiness, adapters?: Bus
   app.use(['/api/admin/gallery', '/api/admin/interviews'], express.json({ limit: '64kb', strict: true }));
   app.use(express.json({ limit: '32kb', strict: true }));
   const emptyQuery = z.object({}).strict();
-  app.use(['/api/health/live', '/api/health/ready'], (req, _res, next) => {
+  app.use(['/api/health/live', '/api/health/ready'], (req, res, next) => {
     if (!emptyQuery.safeParse(req.query).success) {
       return next(new ApiError(400, 'VALIDATION_ERROR', 'This endpoint does not accept query parameters.'));
     }
+    if (env.CLOUDINARY_NAMESPACE === 'hrpf/staging') res.setHeader('X-HRPF-Environment', 'staging');
     next();
   });
   app.get('/api/health/live', (_req, res) => res.json({ data: { status: 'alive' } }));

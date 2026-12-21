@@ -1,5 +1,17 @@
 # HRPF Progress
 
+## 2026-12-03 — Complete public and admin UI review
+
+Reviewed all 29 public route templates, all eight admin modules and the admin
+redirect using populated synthetic records and four viewport widths. Verified
+staging sign-in, project preview/editing and draft saving. Corrected timestamp
+display, required-field indicators, membership definition-list markup, long
+complaint filenames, success-notification contrast and touch target sizes.
+No backend source or form/publication contracts changed in this update.
+See `UI_PAGE_AUDIT.md` for the page-by-page coverage, checks and provider limits.
+The work remains on development for the owner's final review; main is unchanged.
+
+
 ## 2026-10-10 — Native membership application and admin review
 
 Replaced the Google Form with the supplied volunteer questions/required fields,

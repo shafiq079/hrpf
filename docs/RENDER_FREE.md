@@ -78,8 +78,7 @@ Cloudinary and Turnstile remain external; their own free-tier limits still apply
 Free Key Value is internal-only and uses noeviction so ticket/limit keys are not
 silently evicted. The durable email processor does not depend on a Redis queue.
 
-Create a Blueprint from the repository and select development for testing, or main
-after these changes have been reviewed and merged. Supply all `sync: false` values
+Use this Blueprint for the live service on `main`. Supply all `sync: false` values
 privately. If a free Key Value instance already exists in the workspace, reuse
 that instance and wire its internal connection URL instead of creating a second;
 Render allows one free Key Value instance per workspace. Match the API's region
@@ -122,6 +121,50 @@ blanket trust. Until then, requests can share a proxy rate-limit bucket. That is
 a remaining deployment validation item, not a verified per-visitor production
 limit. HTTPS origin, cookie, admin/login/upload and provider checks still need an
 owner-environment end-to-end run.
+
+## Hosted staging
+
+Create a separate Render Blueprint from `development` with Blueprint Path
+`render.staging.yaml`. It defines one free web service and expects its own
+Redis URL, so it can use a separate datastore outside the live Render workspace.
+Its database and upload namespace are `hrpf_staging` and `hrpf/staging`.
+Render generates the staging JWT and lookup keys. Supply a fresh 32-byte
+hex-encoded identity encryption key and the other prompted values privately.
+Use a MongoDB login restricted to the staging database, staging upload
+credentials, and test mail destinations. Configure a staging Turnstile widget
+for the review hostname with the site's expected actions.
+
+Confirm `FRONTEND_URL` matches the exact HTTPS development preview origin and
+configure `INTERNAL_API_URL` and `NEXT_PUBLIC_TURNSTILE_SITE_KEY` for the `development`
+branch in Vercel's Preview environment. Rebuild the preview. Before any form
+or admin write, request `/api/health/ready` through the preview and check for
+HTTP 200 and `X-HRPF-Environment: staging`. Create the initial administrator
+against the isolated database and use synthetic accounts and uploads for the
+acceptance run.
+
+### Initial staging accounts on the free service
+
+For an empty staging User collection, set these privately on the staging API:
+
+- `STAGING_CREATE_TEST_ACCOUNTS=true`
+- `SEED_ADMIN_EMAIL` to an inbox controlled by the owner
+- `SEED_ADMIN_PASSWORD` to a new temporary password of 12–200 characters
+
+Save and deploy. Before starting the API, the opt-in setup connects explicitly to
+`hrpf_staging` and creates a super administrator at that email, an editor at
+`editor@hrpf-staging.invalid`, and a case manager at
+`case-manager@hrpf-staging.invalid`. They use the temporary password with separate
+salted hashes. The `.invalid` addresses are test logins, not mail destinations.
+The setup sends no email and adds no public content or casework.
+
+Check for `Staging test accounts created` in Render logs, then remove
+`STAGING_CREATE_TEST_ACCOUNTS` and `SEED_ADMIN_PASSWORD` and save and deploy again.
+The setup never changes an existing User collection, including on repeated or
+concurrent starts, and refuses other runtime/database/upload namespaces before
+connecting. Keep `ADMIN_NOTIFY_EMAILS` directed to the controlled test inbox for
+hosted email checks. Use `/admin/projects` to sign in; there is no `/admin/login`
+route. Existing accounts should be used if the setup reports that they were
+preserved.
 
 ## Acceptance before public use
 
