@@ -8,6 +8,7 @@ import source from "@/data/about-source.json";
 import Container from "@/components/shared/Container";
 import PageHero from "@/components/shared/PageHero";
 import ContentBlocks from "@/components/shared/ContentBlocks";
+import PublicAuditReports from "@/components/shared/PublicAuditReports";
 import PublicDocuments from "@/components/shared/PublicDocuments";
 import PublicBoard from "@/components/shared/PublicBoard";
 import PublicTeam from "@/components/shared/PublicTeam";
@@ -38,7 +39,8 @@ export default async function AboutSectionPage({ params, searchParams }: Props) 
       {section === "who-we-are" ? <AboutProfile /> : (
       <section className="bg-off-white py-16 sm:py-20 lg:py-24">
         <Container>
-          {section === "progress-reports" ? <PublicDocuments kind="reports" page={page} /> :
+          {section === "audit-reports" ? <PublicAuditReports page={page} /> :
+           section === "progress-reports" ? <PublicDocuments kind="reports" page={page} /> :
            section === "profile" ? <OrganizationProfile /> :
            section === "registration-and-certificates" ? <>
              <SectionHeading title="Legal Status and Registration" description="The Foundation’s institutional records reflect its commitment to lawful and responsible organizational practices." />

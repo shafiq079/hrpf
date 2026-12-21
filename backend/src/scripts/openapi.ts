@@ -8,7 +8,7 @@ import { publicationInput } from '../http/publication.js';
 import { publicSettingSchemas } from '../http/public-content.js';
 import { blogDetailsInput } from '../http/blog-details.js';
 import { projectDetailsInput } from '../http/project-details.js';
-import { reportInput, certificateInput } from '../http/document-content.js';
+import { reportInput, certificateInput, auditReportInput } from '../http/document-content.js';
 import { galleryInput, interviewInput } from '../http/media-content.js';
 import { projectInput, newsInput } from '../http/managed-content.js';
 import { workAreaSlugs } from '../domain/work-areas.js';
@@ -66,7 +66,7 @@ operation('/api/admin/users', 'post', 'Create administrator; super_admin only', 
 operation('/api/admin/users/{id}', 'patch', 'Update current version; preserve last active super_admin', safeAdminUser, { body: 'UserUpdateInput', parameters: [parameter('id')], security: [{ ...csrfSecurity, ...adminSecurity }] });
 const uploadResult = z.object({ assetId: z.string(), format: z.string(), bytes: z.number(), scanStatus: z.enum(['clean', 'type_checked']) });
 for (const [path, admin] of [['/api/form-uploads', false], ['/api/admin/assets', true]] as const) {
-  operation(path, 'post', 'Inspect type and stage one restricted file; JPG/PNG/WebP 5 MB or PDF 10 MB', uploadResult, { status: '201', parameters: [parameter('purpose', admin ? ['content', 'certificate'] : ['complaint', 'membership', 'membership_registration']), ...(!admin ? [{name:'X-Upload-Key',in:'header',required:false,schema:{type:'string',format:'uuid'},description:'Stable per-file retry key. Reuses the staged file within this ticket; different bytes return 409. Complaint ticket quota is five files and 15 MB combined.'}] : [])], security: admin ? [{ ...csrfSecurity, ...adminSecurity }] : [{ formTicketHeader: [] }] });
+  operation(path, 'post', 'Inspect type and stage one restricted file; JPG/PNG/WebP 5 MB or PDF 10 MB; audit accepts PDF/DOCX 10 MB', uploadResult, { status: '201', parameters: [parameter('purpose', admin ? ['content', 'certificate', 'audit'] : ['complaint', 'membership', 'membership_registration']), ...(!admin ? [{name:'X-Upload-Key',in:'header',required:false,schema:{type:'string',format:'uuid'},description:'Stable per-file retry key. Reuses the staged file within this ticket; different bytes return 409. Complaint ticket quota is five files and 15 MB combined.'}] : [])], security: admin ? [{ ...csrfSecurity, ...adminSecurity }] : [{ formTicketHeader: [] }] });
   const value = paths[path]!.post as Record<string, unknown>;
   value.requestBody = { required: true, content: { 'multipart/form-data': { schema: { type: 'object', additionalProperties: false, required: ['file'], properties: { file: { type: 'string', format: 'binary' } } } } } };
 }
@@ -95,11 +95,12 @@ const listSchemas = {
   gallery: z.object({ id: z.string(), title: z.string(), file: z.string(), category: z.enum(['in-action', 'media-coverage']), alt: z.string(), caption: z.string(), treatment: z.enum(['ORIGINAL', 'AI_RESTORATION']), mediaType: z.enum(['newspaper','photo','graphic']), sourceName: z.string(), sourceUrl: z.string(), eventDate: z.string().optional(), width: z.number().optional(), height: z.number().optional() }),
   interviews: z.object({ category: z.enum(['tv-interviews','media-coverage']), id: z.string(), title: z.string(), description: z.string(), provider: z.enum(['youtube','vimeo']), watchUrl: z.string(), embedUrl: z.string(), thumbnail: z.string().nullable(), thumbnailAlt: z.string(), sourceName: z.string(), eventDate: z.string().optional() }),
   reports: z.object({ id: z.string(), title: z.string(), file: z.string(), slug: z.string(), year: z.number().optional(), summary: z.string(), pages: z.number().optional(), download: z.string(), view: z.string(), format: z.string(), bytes: z.number(), edition: z.enum(['complete','public-edition']), releaseNote: z.string(), coverageStart: z.string().optional(), coverageEnd: z.string().optional() }),
+  'audit-reports': z.object({ id:z.string(), title:z.string(), summary:z.string(), releaseNote:z.string(), slug:z.string(), year:z.number(), startYear:z.number().optional(), reportType:z.enum(['financial','pcp-evaluation']), file:z.string(), view:z.string(), download:z.string(), format:z.enum(['pdf','docx']), bytes:z.number(), pages:z.number().optional(), edition:z.enum(['complete','public-edition']), coverageStart:z.string().optional(), coverageEnd:z.string().optional() }),
   certificates: z.object({ id: z.string(), title: z.string(), file: z.string(), issuer: z.string(), reference: z.string().optional(), issuedAt: z.string().optional(), validFrom: z.string().optional(), expiresAt: z.string().optional(), summary: z.string(), releaseNote: z.string(), view: z.string(), download: z.string(), format: z.string(), bytes: z.number() }),
 };
 for (const [path, schema] of Object.entries(listSchemas)) {
   operation(`/api/${path}`, 'get', 'Read explicitly projected published records; no provider URLs or private source fields', z.array(schema), { parameters: path === 'interviews' ? [...publicParameters.filter(p => p.name !== 'category'), { name: 'category', in: 'query', schema: { type: 'string', enum: ['tv-interviews','media-coverage'], default: 'tv-interviews' } }] : publicParameters });
-  if (['blogs', 'gallery', 'interviews', 'reports', 'certificates'].includes(path)) {
+  if (['blogs', 'gallery', 'interviews', 'reports', 'certificates', 'audit-reports'].includes(path)) {
     const op = paths[`/api/${path}`]!.get as { responses: Record<string, unknown> };
     op.responses['200'] = { description: 'Bounded page of reviewed public records', content: { 'application/json': { schema: jsonSchema(z.object({ data: z.array(schema), meta: z.object({ page: z.number(), limit: z.number(), total: z.number(), pages: z.number() }) })) } } };
   }
@@ -115,8 +116,8 @@ publicAssetOperation.parameters.push({ name: 'If-None-Match', in: 'header', sche
 publicAssetOperation.responses['304'] = { description: 'Unchanged public image; no body. Current asset and entity release are checked before responding.' };
 for (const action of ['view', 'download']) {
   const path = `/api/documents/{kind}/{id}/${action}`;
-  operation(path,'get',`Stream a currently reviewed report or certificate for ${action}`,z.unknown(),{parameters:[{name:'kind',in:'path',required:true,schema:{type:'string',enum:['reports','certificates']}},parameter('id')]});
-  (paths[path]!.get as any).responses['200']={description:action === 'view' ? 'Inline reviewed PDF or raster image, with immediate withdrawal checks' : 'Attachment; only report download GETs increment the counter',content:{'application/octet-stream':{schema:{type:'string',format:'binary'}}}};
+  operation(path,'get',`Stream a currently reviewed progress report, audit report or certificate for ${action}`,z.unknown(),{parameters:[{name:'kind',in:'path',required:true,schema:{type:'string',enum:['reports','certificates','audit-reports']}},parameter('id')]});
+  (paths[path]!.get as any).responses['200']={description:action === 'view' ? 'Inline reviewed PDF or raster image; DOCX attachment; immediate withdrawal checks' : 'Attachment; only report download GETs increment the counter',content:{'application/octet-stream':{schema:{type:'string',format:'binary'}}}};
 }
 operation('/api/board/{slug}','get','Read the full published person profile; drafts return 404',listSchemas.board.extend({sections:z.array(z.object({heading:z.string(),body:z.string()}))}),{parameters:[{name:'slug',in:'path',required:true,schema:{type:'string',pattern:'^[a-z0-9]+(?:-[a-z0-9]+)*$',maxLength:100}},...publicParameters]});
 for (const [kind, input] of [['board',boardInput],['team',teamInput]] as const) {
@@ -128,7 +129,7 @@ for (const method of ['get','post','patch','delete'] as const) {
 operation('/api/admin/'+kind+'/{id}','get','Read the private profile editor record without provider metadata',z.unknown(),{parameters:[parameter('id')],security:[adminSecurity]});
 }
 for(const kind of ['board','team'] as const) (paths['/api/'+kind]!.get as any).responses['200']={description:'Paginated published profiles',content:{'application/json':{schema:jsonSchema(z.object({data:z.array(listSchemas[kind]),meta:z.object({page:z.number(),limit:z.number(),total:z.number(),pages:z.number()})}))}}};
-const kindParameter = { name: 'kind', in: 'path', required: true, schema: { type: 'string', enum: ['blog', 'project', 'board', 'team', 'gallery', 'interview', 'report', 'certificate', 'setting'] } };
+const kindParameter = { name: 'kind', in: 'path', required: true, schema: { type: 'string', enum: ['blog', 'project', 'board', 'team', 'gallery', 'interview', 'report', 'audit-report', 'certificate', 'setting'] } };
 operation('/api/admin/publication/{kind}', 'get', 'Read bounded publication review records with versions; requires entity permission', z.array(z.record(z.string(), z.unknown())), { parameters: [kindParameter, { name: 'page', in: 'query', schema: { type: 'integer', minimum: 1, maximum: 1000, default: 1 } }], security: [adminSecurity] });
 operation('/api/admin/publication/{kind}/{id}', 'post', 'Publish or withdraw a reviewed record atomically; version, CSRF, current role and audited release attestation required', z.object({ status: z.enum(['published', 'withdrawn']), version: z.number() }), { body: 'PublicationInput', parameters: [kindParameter, parameter('id')], security: [{ ...csrfSecurity, ...adminSecurity }] });
 const publicNews = z.object({title:z.string(),slug:z.string(),excerpt:z.string(),publishedAt:z.string(),image:z.string().nullable(),imageAlt:z.string(),category:z.string(),authorName:z.string(),readingMinutes:z.number().int().min(1)});
@@ -159,8 +160,8 @@ for (const [kind, input] of [['gallery',galleryInput],['interviews',interviewInp
   (paths[path]![method] as any).requestBody={required:true,content:{'application/json':{schema:jsonSchema(method === 'post' ? input : method === 'patch' ? input.extend({version:z.number().int().nonnegative()}) : z.object({version:z.number().int().nonnegative()}).strict())}}};
  }
 }
-for (const [kind,input] of [['reports',reportInput],['certificates',certificateInput]] as const) {
- const permission=kind === 'reports' ? 'content administrators and editors' : 'administrators';
+for (const [kind,input] of [['reports',reportInput],['certificates',certificateInput],['audit-reports',auditReportInput]] as const) {
+ const permission=kind !== 'certificates' ? 'content administrators and editors' : 'administrators';
  operation(`/api/admin/${kind}`,'get',`List 20 document editor records with versions; ${permission}`,z.array(z.unknown()),{security:[adminSecurity],parameters:[{name:'page',in:'query',schema:{type:'integer',minimum:1,maximum:1000,default:1}}]});
  operation(`/api/admin/${kind}/{id}`,'get','Read safe document fields and public-copy asset ID; excludes original and provider metadata',z.unknown(),{parameters:[parameter('id')],security:[adminSecurity]});
  for (const method of ['post','patch','delete'] as const) {

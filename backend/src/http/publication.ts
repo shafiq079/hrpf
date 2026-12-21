@@ -2,7 +2,7 @@ import { bumpPublicRevision } from '../services/public-cache.js';
 import { Router } from 'express';
 import mongoose from 'mongoose';
 import { z } from 'zod';
-import { Asset, AuditLog, BlogPost, BoardMember, TeamMember, Certificate, Counter, GalleryItem, VideoInterview, Report, Setting, User, Project } from '../domain/models.js';
+import { Asset, AuditLog, BlogPost, BoardMember, TeamMember, Certificate, Counter, GalleryItem, VideoInterview, Report, AuditReport, Setting, User, Project } from '../domain/models.js';
 import { type Principal, createAuth } from '../security/auth.js';
 import { can, type Permission } from '../security/permissions.js';
 import { ApiError, validate } from './errors.js';
@@ -21,6 +21,7 @@ const kinds = {
   gallery: { model: GalleryItem, permission: 'content', entity: 'GalleryItem', field: 'asset' },
   interview: { model: VideoInterview, permission: 'content', entity: 'VideoInterview', field: 'thumbnail' },
   report: { model: Report, permission: 'content', entity: 'Report', field: 'publicPdf' },
+  'audit-report': { model: AuditReport, permission: 'content', entity: 'AuditReport', field: 'publicFile' },
   certificate: { model: Certificate, permission: 'certificates', entity: 'Certificate', field: 'publicFile' },
   setting: { model: Setting, permission: 'settings', entity: 'Setting', field: null },
 } as const;
@@ -28,7 +29,7 @@ export function publicationRouter(auth: ReturnType<typeof createAuth>) {
   const router = Router();
   router.use(auth.authenticate);
   router.get('/:kind', async (req, res) => {
-    const kind = validate(z.enum(['blog', 'project', 'board', 'team', 'gallery', 'interview', 'report', 'certificate', 'setting']), req.params.kind);
+    const kind = validate(z.enum(['blog', 'project', 'board', 'team', 'gallery', 'interview', 'report', 'audit-report', 'certificate', 'setting']), req.params.kind);
     const query = validate(z.object({ page: z.coerce.number().int().min(1).max(1000).default(1) }).strict(), req.query), spec = kinds[kind];
     if (!can((res.locals.principal as Principal).role, spec.permission as Permission)) throw new ApiError(403, 'FORBIDDEN', 'You do not have permission for this action.');
     const model = spec.model as mongoose.Model<any>;
@@ -36,7 +37,7 @@ export function publicationRouter(auth: ReturnType<typeof createAuth>) {
     res.json({ data: rows.map(row => { const { _id, __v, ...fields } = row; if (kind === 'setting') { const parsed = publicSettingSchemas[row.key as keyof typeof publicSettingSchemas]?.safeParse(row.value); fields.value = parsed?.success ? parsed.data : null; } return { id: String(_id), version: __v, ...fields }; }), meta: { page: query.page, limit: 20 } });
   });
   router.post('/:kind/:id', auth.csrf, async (req, res) => {
-    const kind = validate(z.enum(['blog', 'project', 'board', 'team', 'gallery', 'interview', 'report', 'certificate', 'setting']), req.params.kind);
+    const kind = validate(z.enum(['blog', 'project', 'board', 'team', 'gallery', 'interview', 'report', 'audit-report', 'certificate', 'setting']), req.params.kind);
     const id = validate(z.string().regex(/^[a-fA-F0-9]{24}$/), req.params.id);
     const input = validate(publicationInput, req.body), spec = kinds[kind];
     const principal = res.locals.principal as Principal;
@@ -64,14 +65,14 @@ export function publicationRouter(auth: ReturnType<typeof createAuth>) {
             if (kind === 'gallery' && (row.duplicateOf || !row.alt?.en?.trim())) throw new ApiError(400, 'REVIEW_REQUIRED', 'Review the image description and duplicate status first.');
             if (['blog', 'project'].includes(kind) && ((!row.blocks?.length && !(kind === 'blog' && (row.details?.intro?.trim() || row.details?.sections?.length))) || row.blocks.some((b: {type: string}) => b.type === 'image'))) throw new ApiError(400, 'REVIEW_REQUIRED', 'Provide reviewed article text; use the gallery for images.');
             if (['blog', 'project'].includes(kind)) row.status = 'published';
-            if (['report', 'certificate'].includes(kind)) row.releaseReview = 'approved'; else row.reviewStatus = 'approved';
-            if (kind === 'report' && row.edition === 'public-edition' && !row.releaseNote?.en?.trim()) throw new ApiError(400, 'REVIEW_REQUIRED', 'Describe the public edition before publication.');
+            if (['report', 'audit-report', 'certificate'].includes(kind)) row.releaseReview = 'approved'; else row.reviewStatus = 'approved';
+            if (['report', 'audit-report'].includes(kind) && row.edition === 'public-edition' && !row.releaseNote?.en?.trim()) throw new ApiError(400, 'REVIEW_REQUIRED', 'Describe the public edition before publication.');
             row.publishedAt = new Date();
           }
           if (kind === 'project' || kind === 'blog') {
             await bindProjectMedia(row, { coverAssetId: input.assetId }, principal.id, tx, 'public', kind === 'blog' ? 'BlogPost' : 'Project');
-          } else if (kind === 'report' || kind === 'certificate') {
-            await bindDocumentFile(row, input.assetId, principal.id, tx, 'public', kind === 'report' ? 'Report' : 'Certificate');
+          } else if (kind === 'report' || kind === 'audit-report' || kind === 'certificate') {
+            await bindDocumentFile(row, input.assetId, principal.id, tx, 'public', kind === 'report' ? 'Report' : kind === 'audit-report' ? 'AuditReport' : 'Certificate');
           } else if (kind === 'team') {
             await bindProfilePhoto(row, input.assetId, principal.id, tx, 'public', 'TeamMember');
             reviewTeam(row);
@@ -94,7 +95,7 @@ export function publicationRouter(auth: ReturnType<typeof createAuth>) {
           if (input.assetId) throw new ApiError(400, 'INVALID_ASSET', 'Withdrawal does not accept a replacement file.');
           if (kind === 'setting') { row.visibility = 'private'; row.revision += 1; }
           else if (kind === 'board' || kind === 'team') row.isActive = false;
-          else { row.publishedAt = undefined; if (['blog', 'project'].includes(kind)) row.status = 'draft'; if (['report', 'certificate'].includes(kind)) row.releaseReview = 'pending'; else row.reviewStatus = 'pending'; }
+          else { row.publishedAt = undefined; if (['blog', 'project'].includes(kind)) row.status = 'draft'; if (['report', 'audit-report', 'certificate'].includes(kind)) row.releaseReview = 'pending'; else row.reviewStatus = 'pending'; }
           await Asset.updateMany({ entityType: spec.entity, entityId: row._id }, { $set: { visibility: 'restricted' } }, { session: tx });
         }
         row.__v += 1;

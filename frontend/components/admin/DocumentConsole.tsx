@@ -136,7 +136,7 @@ export default function DocumentConsole() {
       await adminRequest(
         action === "delete"
           ? `/admin/${kind}/${row.id}`
-          : `/admin/publication/${kind === "reports" ? "report" : "certificate"}/${row.id}`,
+          : `/admin/publication/${kind === "reports" ? "report" : kind === "audit-reports" ? "audit-report" : "certificate"}/${row.id}`,
         {
           method: action === "delete" ? "DELETE" : "POST",
           body: JSON.stringify(
@@ -253,7 +253,7 @@ export default function DocumentConsole() {
               <p className="eyebrow">Content management</p>
               <h1 className="mt-2 text-3xl sm:text-4xl">Documents</h1>
               <p className="mt-3 text-sm text-muted">
-                Manage progress reports, registration records and certificates.
+                Manage progress reports, audit reports, registration records and certificates.
               </p>
             </div>
             <button
@@ -270,7 +270,7 @@ export default function DocumentConsole() {
             </button>
           </div>
           <nav aria-label="Document management" className="mb-6 flex flex-wrap gap-2">
-            {(["reports", "certificates"] as DocumentKind[]).map((value) => (
+            {(["reports", "audit-reports", "certificates"] as DocumentKind[]).map((value) => (
               <button
                 type="button"
                 key={value}
@@ -287,7 +287,7 @@ export default function DocumentConsole() {
               >
                 {value === "reports"
                   ? "Progress reports"
-                  : "Registration and certificates"}
+                  : value === "audit-reports" ? "Audit reports" : "Registration and certificates"}
               </button>
             ))}
           </nav>
@@ -305,7 +305,7 @@ export default function DocumentConsole() {
                   </span>
                   <h2 className="mt-3 wrap-anywhere text-xl">{row.title.en}</h2>
                   <p className="mt-2 text-sm text-muted">
-                    {kind === "reports" ? row.year : row.issuer}
+                    {kind === "certificates" ? row.issuer : row.startYear && row.startYear !== row.year ? `${row.startYear}–${row.year}` : row.year}
                   </p>
                 </div>
                 <div className="hrpf-admin-record-actions">
@@ -321,7 +321,7 @@ export default function DocumentConsole() {
                   {row.status === "published" && (
                     <>
                       <Link
-                        href={`${kind === "reports" ? "/about/progress-reports" : "/about/registration-and-certificates"}#document-${row.id}`}
+                        href={`${kind === "reports" ? "/about/progress-reports" : kind === "audit-reports" ? "/about/audit-reports" : "/about/registration-and-certificates"}#document-${row.id}`}
                         target="_blank"
                         rel="noopener"
                         className="hrpf-admin-row-action text-navy"

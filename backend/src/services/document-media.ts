@@ -8,7 +8,7 @@ export async function bindDocumentFile(
   actorId: string,
   session: mongoose.ClientSession,
   visibility: "public" | "restricted",
-  entity: "Report" | "Certificate",
+  entity: "Report" | "Certificate" | "AuditReport",
 ) {
   const field = entity === "Report" ? "publicPdf" : "publicFile";
   const original = entity === "Report" ? row.restrictedOriginal : row.original;
@@ -34,7 +34,7 @@ export async function bindDocumentFile(
   if (value) {
     const asset = await Asset.findOne({
       _id: value,
-      purpose: entity === "Report" ? "content" : "certificate",
+      purpose: entity === "Report" ? "content" : entity === "AuditReport" ? "audit" : "certificate",
       scanStatus: { $in: ['clean', 'type_checked'] },
       deliveryType: "authenticated",
       $or: [
@@ -48,11 +48,12 @@ export async function bindDocumentFile(
     }).session(session);
     if (
       !asset ||
-      asset.resourceType !== (asset.format === "pdf" ? "raw" : "image") ||
+      asset.resourceType !== (["pdf", "docx"].includes(asset.format) ? "raw" : "image") ||
       (entity === "Report" &&
         (asset.format !== "pdf" || asset.resourceType !== "raw")) ||
       (entity === "Certificate" &&
-        !["pdf", "jpg", "jpeg", "png", "webp"].includes(asset.format))
+        !["pdf", "jpg", "jpeg", "png", "webp"].includes(asset.format)) ||
+      (entity === "AuditReport" && !["pdf", "docx"].includes(asset.format))
     )
       throw new ApiError(
         400,

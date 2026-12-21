@@ -173,6 +173,18 @@ export const Certificate = mongoose.model('Certificate', new Schema({
   title: { type: localized, required: true }, issuer: requiredText(300), reference: text(300), issuedAt: Date, validFrom: Date, expiresAt: Date,
   summary: localized, releaseNote: localized, original: assetRefSchema, publicFile: assetRefSchema, sortOrder: { type: Number, default: 0 }, publishedAt: Date, releaseReview: review,
 }, options));
+export const AuditReport = mongoose.model('AuditReport', new Schema({
+  seedKey: { ...text(200), unique: true, sparse: true },
+  title: { type: localized, required: true }, slug: { ...requiredText(200), unique: true },
+  year: { type: Number, min: 1900, max: 2200, required: true },
+  startYear: { type: Number, min: 1900, max: 2200 },
+  reportType: { type: String, enum: ['financial', 'pcp-evaluation'], default: 'financial' },
+  coverageStart: Date, coverageEnd: Date, summary: localized, releaseNote: localized,
+  edition: { type: String, enum: ['complete', 'public-edition'], default: 'complete' },
+  publicFile: assetRefSchema, original: assetRefSchema, pages: Number,
+  publishedAt: Date, sortOrder: { type: Number, default: 0 }, releaseReview: review,
+}, options));
+AuditReport.schema.index({ releaseReview: 1, year: -1, sortOrder: 1 });
 export const ContactMessage = mongoose.model('ContactMessage', new Schema({
   name: requiredText(150), email: { ...requiredText(254), lowercase: true }, phone: text(30), organization: text(150), inquiryType: { type: String, enum: ['General', 'Partnership', 'Feedback', 'Media', 'Membership', 'Donation', 'Technical'], default: 'General' }, subject: requiredText(200), message: requiredText(5000),
   submissionKey: { ...requiredText(64), unique: true }, payloadHash: requiredText(64), consent: { type: consent, required: true },
@@ -194,7 +206,7 @@ export const Asset = mongoose.model('Asset', new Schema({
   publicId: { ...requiredText(300), unique: true }, resourceType: { type: String, enum: ['image', 'raw'], required: true },
   deliveryType: { type: String, enum: ['authenticated', 'upload'], required: true }, format: requiredText(20), bytes: { type: Number, min: 1, required: true },
   width: Number, height: Number, version: Number, sha256: requiredText(64), originalName: text(200), ownerId: oid('User'), ticketHash: { type: String, select: false },
-  purpose: { type: String, enum: ['complaint', 'membership', 'membership_registration', 'content', 'certificate'], required: true },
+  purpose: { type: String, enum: ['complaint', 'membership', 'membership_registration', 'content', 'certificate', 'audit'], required: true },
   visibility: { type: String, enum: ['public', 'restricted'], default: 'restricted' },
   // Historical field name retained for existing files. New uploads are type_checked, never malware-scanned.
   scanStatus: { type: String, enum: ['clean', 'type_checked', 'quarantined', 'infected'], default: 'quarantined' },

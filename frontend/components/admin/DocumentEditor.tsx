@@ -5,7 +5,8 @@ import { useRef, useState, type FormEvent } from "react";
 import { AdminField as Field, ManualUrduNote } from "@/components/admin/AdminField";
 import { adminRequest } from "@/lib/admin-api";
 import DocumentGrid from "@/components/shared/DocumentGrid";
-export type DocumentKind = "reports" | "certificates";
+import AuditReportGrid from "@/components/shared/AuditReportGrid";
+export type DocumentKind = "reports" | "certificates" | "audit-reports";
 type Localized = { en: string; ur?: string };
 export type DocumentRecord = {
   id?: string;
@@ -20,6 +21,8 @@ export type DocumentRecord = {
   bytes?: number;
   slug: string;
   year: number;
+  startYear?: number;
+  reportType: "financial" | "pcp-evaluation";
   pages?: number;
   coverageStart?: string;
   coverageEnd?: string;
@@ -41,6 +44,7 @@ export function newDocument(kind: DocumentKind): DocumentRecord {
     assetId: null,
     slug: "",
     year: new Date().getUTCFullYear(),
+    reportType: "financial",
     edition: "complete",
     issuer: "",
     reference: "",
@@ -68,7 +72,8 @@ export default function DocumentEditor({
     [preview, setPreview] = useState(false);
   const staged = useRef<string | null>(null),
     form = useRef<HTMLFormElement>(null);
-  const report = kind === "reports";
+  const report = kind !== "certificates";
+  const audit = kind === "audit-reports";
   function update<K extends keyof DocumentRecord>(
     key: K,
     value: DocumentRecord[K],
@@ -88,15 +93,16 @@ export default function DocumentEditor({
     if (!file) return;
     setError("");
     const pdf = file.type === "application/pdf";
-    if (
+    const word = file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" || (!file.type && file.name.toLowerCase().endsWith(".docx"));
+    if (audit ? ((!pdf && !word) || file.size > 10 * 1024 * 1024) : (
       (report && !pdf) ||
       !["application/pdf", "image/jpeg", "image/png", "image/webp"].includes(
         file.type,
       ) ||
       file.size > (pdf ? 10 : 5) * 1024 * 1024
-    ) {
+    )) {
       setError(
-        report
+        audit ? "Choose a PDF or Word (.docx) document up to 10 MB." : report
           ? "Choose a PDF up to 10 MB. Convert Word documents to PDF before uploading."
           : "Choose a PDF up to 10 MB or a JPG, PNG or WebP up to 5 MB.",
       );
@@ -105,12 +111,12 @@ export default function DocumentEditor({
     setUploading(true);
     try {
       const body = new FormData();
-      body.append("file", file);
+      body.append("file", audit && word && !file.type ? new File([file], file.name, { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }) : file);
       const result = await adminRequest<{
         assetId: string;
         format: string;
         bytes: number;
-      }>(`/admin/assets?purpose=${report ? "content" : "certificate"}`, {
+      }>(`/admin/assets?purpose=${audit ? "audit" : report ? "content" : "certificate"}`, {
         method: "POST",
         body,
       });
@@ -152,6 +158,7 @@ export default function DocumentEditor({
             ...common,
             slug: record.slug,
             year: record.year,
+            ...(audit ? { reportType: record.reportType, startYear: record.startYear } : {}),
             pages: record.pages,
             edition: record.edition,
             coverageStart: record.coverageStart || undefined,
@@ -181,7 +188,7 @@ export default function DocumentEditor({
       staged.current = null;
       if (publish)
         await adminRequest(
-          `/admin/publication/${report ? "report" : "certificate"}/${saved.id}`,
+          `/admin/publication/${audit ? "audit-report" : report ? "report" : "certificate"}/${saved.id}`,
           {
             method: "POST",
             body: JSON.stringify({
@@ -247,7 +254,7 @@ export default function DocumentEditor({
           <p className="eyebrow">Document management</p>
           <h1 className="mt-2 text-3xl">
             {record.id ? "Edit" : "Add"}{" "}
-            {report ? "progress report" : "registration or certificate"}
+            {audit ? "audit report" : report ? "progress report" : "registration or certificate"}
           </h1>
           <p className="mt-3 text-sm text-muted">
             Saving an edit withdraws the published copy. Review your changes and
@@ -300,9 +307,13 @@ export default function DocumentEditor({
               onChange={(e) => update("sortOrder", Number(e.target.value))}
             />
             <span className="mt-2 block text-xs font-normal text-muted">
-              Lower numbers appear first.
+              {audit ? "Reports appear by latest year first; display order breaks ties." : "Lower numbers appear first."}
             </span>
           </Field>
+          {audit && <>
+            <Field label="Report category"><select className={inputClass} value={record.reportType} onChange={e => update("reportType", e.target.value as DocumentRecord["reportType"])}><option value="financial">Annual financial audit</option><option value="pcp-evaluation">PCP performance evaluation</option></select></Field>
+            <Field label="Starting year (optional)"><input type="number" min={1900} max={record.year} step={1} className={inputClass} value={record.startYear ?? ""} onChange={e => update("startYear", e.target.value ? Number(e.target.value) : undefined)} /><span className="mt-2 block text-xs font-normal text-muted">For a multi-year report, use Report year as its ending year.</span></Field>
+          </>}
           {report ? (
             <>
               <Field label="Report year">
@@ -323,7 +334,7 @@ export default function DocumentEditor({
                   pattern="[a-z0-9]+(-[a-z0-9]+)*"
                   maxLength={100}
                   className={inputClass}
-                  placeholder="progress-report-2026"
+                  placeholder={audit ? "audit-report-2026" : "progress-report-2026"}
                   value={record.slug}
                   onChange={(e) => update("slug", e.target.value)}
                 />
@@ -464,13 +475,13 @@ export default function DocumentEditor({
             publication.
           </p>
           <label className="block text-sm font-semibold">
-            {report
+            {audit ? "PDF or Word (.docx), up to 10 MB" : report
               ? "PDF, up to 10 MB"
               : "PDF, up to 10 MB; JPG, PNG or WebP, up to 5 MB"}
             <input
               type="file"
               accept={
-                report
+                audit ? "application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.docx" : report
                   ? "application/pdf"
                   : "application/pdf,image/jpeg,image/png,image/webp"
               }
@@ -576,7 +587,7 @@ export default function DocumentEditor({
         <section data-public-preview className="mt-10" aria-label="Public document preview">
           <h2 className="mb-5 text-2xl">Public card preview</h2>
           {file ? (
-            <DocumentGrid kind={kind} documents={[previewDocument]} />
+            audit ? <AuditReportGrid documents={[{ ...publicPreview, year: record.year, startYear: record.startYear, reportType: record.reportType, slug: record.slug, pages: record.pages, edition: record.edition, coverageEnd: record.coverageEnd }]} /> : <DocumentGrid kind={kind as "reports" | "certificates"} documents={[previewDocument]} />
           ) : (
             <p>Attach a public copy to preview this document.</p>
           )}
